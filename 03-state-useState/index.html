@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>03 - State y useState</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 900px;
+            margin: 50px auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #61dafb;
+            border-bottom: 3px solid #61dafb;
+            padding-bottom: 10px;
+        }
+        .contador {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 12px;
+            text-align: center;
+            margin: 20px 0;
+        }
+        .numero-grande {
+            font-size: 72px;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+        button {
+            background-color: #61dafb;
+            color: #000;
+            border: none;
+            padding: 12px 30px;
+            margin: 5px;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        button:hover {
+            background-color: #4fa8c5;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        button:active {
+            transform: translateY(0);
+        }
+        .formulario {
+            background-color: #f9f9f9;
+            padding: 25px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        input {
+            padding: 10px;
+            font-size: 16px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            margin: 10px 0;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        input:focus {
+            outline: none;
+            border-color: #61dafb;
+        }
+        .lista-tareas {
+            list-style: none;
+            padding: 0;
+        }
+        .tarea-item {
+            background-color: white;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 6px;
+            border-left: 4px solid #667eea;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .btn-eliminar {
+            background-color: #ff6b6b;
+            padding: 8px 16px;
+            font-size: 14px;
+        }
+        .btn-eliminar:hover {
+            background-color: #ff5252;
+        }
+        .btn-ver-codigo {
+            background-color: #667eea;
+            color: white;
+            padding: 8px 16px;
+            font-size: 14px;
+            margin-top: 10px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .btn-ver-codigo:hover {
+            background-color: #5568d3;
+        }
+        .codigo-colapsable {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+        }
+        .codigo-colapsable.mostrar {
+            max-height: 2000px;
+            transition: max-height 0.5s ease-in;
+        }
+        .codigo {
+            background-color: #2d2d2d;
+            color: #00ff00;
+            padding: 15px;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            overflow-x: auto;
+            margin: 10px 0;
+            white-space: pre-wrap;
+        }
+        .contenedor-boton-codigo {
+            margin-top: 20px;
+            margin-bottom: 10px;
+            padding-top: 15px;
+            border-top: 1px dashed #ddd;
+        }
+        .contenedor-boton-codigo .codigo {
+            background-color: #2d2d2d !important;
+            color: #00ff00 !important;
+            padding: 15px !important;
+            margin: 10px 0 !important;
+            border-radius: 6px !important;
+            font-family: 'Courier New', monospace !important;
+            font-size: 14px !important;
+            line-height: 1.5 !important;
+            overflow-x: auto !important;
+            white-space: pre-wrap !important;
+            word-wrap: break-word !important;
+            border: none !important;
+            box-shadow: none !important;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        // ============================================
+        // COMPONENTE PARA MOSTRAR CÓDIGO
+        // ============================================
+        
+        function MostrarCodigo({ codigo, titulo = "Ver código fuente" }) {
+            const [mostrar, setMostrar] = React.useState(false);
+            
+            return (
+                <div className="contenedor-boton-codigo">
+                    <button 
+                        className="btn-ver-codigo"
+                        onClick={() => setMostrar(!mostrar)}
+                    >
+                        {mostrar ? '📕 Ocultar código' : '📖 ' + titulo}
+                    </button>
+                    <div className={`codigo-colapsable ${mostrar ? 'mostrar' : ''}`}>
+                        <div className="codigo" style={{marginTop: '10px'}}>
+                            {codigo}
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // ============================================
+        // STATE Y USESTATE HOOK
+        // ============================================
+        
+        /**
+         * El state (estado) es información que puede cambiar en el tiempo
+         * Cuando el state cambia, React re-renderiza el componente
+         * useState es un Hook que nos permite agregar state a componentes funcionales
+         */
+
+        /**
+         * Ejemplo 1: Contador simple
+         * Demuestra el uso básico de useState
+         */
+        function ContadorSimple() {
+            // useState retorna un array con dos elementos:
+            // 1. El valor actual del state (contador)
+            // 2. Una función para actualizar ese valor (setContador)
+            const [contador, setContador] = React.useState(0);
+            
+            // El argumento de useState (0) es el valor inicial
+
+            return (
+                <div className="contador">
+                    <h2>Contador Simple</h2>
+                    <div className="numero-grande">{contador}</div>
+                    <div>
+                        {/* Cuando hacemos clic, llamamos setContador para actualizar el state */}
+                        <button onClick={() => setContador(contador - 1)}>
+                            ➖ Decrementar
+                        </button>
+                        <button onClick={() => setContador(0)}>
+                            🔄 Reiniciar
+                        </button>
+                        <button onClick={() => setContador(contador + 1)}>
+                            ➕ Incrementar
+                        </button>
+                    </div>
+
+                    <MostrarCodigo 
+                        titulo="Ver código del contador"
+                        codigo={`function ContadorSimple() {
+    // useState retorna [valor, función_setter]
+    const [contador, setContador] = React.useState(0);
+    
+    return (
+        <div className="contador">
+            <h2>Contador Simple</h2>
+            <div className="numero-grande">{contador}</div>
+            <div>
+                <button onClick={() => setContador(contador - 1)}>
+                    ➖ Decrementar
+                </button>
+                <button onClick={() => setContador(0)}>
+                    🔄 Reiniciar
+                </button>
+                <button onClick={() => setContador(contador + 1)}>
+                    ➕ Incrementar
+                </button>
+            </div>
+        </div>
+    );
+}`}
+                    />
+                </div>
+            );
+        }
+
+        /**
+         * Ejemplo 2: Input controlado
+         * El state sincroniza el valor del input
+         */
+        function FormularioNombre() {
+            // State para almacenar el nombre
+            const [nombre, setNombre] = React.useState("");
+            
+            // Podemos tener múltiples states
+            const [apellido, setApellido] = React.useState("");
+
+            return (
+                <div className="formulario">
+                    <h2>Formulario con State</h2>
+                    
+                    <input 
+                        type="text"
+                        placeholder="Ingresa tu nombre"
+                        value={nombre}
+                        // onChange se ejecuta cada vez que el input cambia
+                        onChange={(e) => setNombre(e.target.value)}
+                    />
+                    
+                    <input 
+                        type="text"
+                        placeholder="Ingresa tu apellido"
+                        value={apellido}
+                        onChange={(e) => setApellido(e.target.value)}
+                    />
+
+                    {/* Mostramos el state en tiempo real */}
+                    <div style={{
+                        marginTop: '20px',
+                        padding: '15px',
+                        backgroundColor: '#fff',
+                        borderRadius: '6px'
+                    }}>
+                        <h3>Vista previa:</h3>
+                        <p style={{fontSize: '20px', margin: '10px 0'}}>
+                            {nombre || apellido ? (
+                                <>
+                                    Hola, <strong>{nombre} {apellido}</strong>! 👋
+                                </>
+                            ) : (
+                                <em>Escribe tu nombre arriba...</em>
+                            )}
+                        </p>
+                        <p style={{color: '#666', fontSize: '14px'}}>
+                            Caracteres: {nombre.length + apellido.length}
+                        </p>
+                    </div>
+
+                    <MostrarCodigo 
+                        titulo="Ver código de inputs controlados"
+                        codigo={`function FormularioNombre() {
+    // Múltiples states en un componente
+    const [nombre, setNombre] = React.useState("");
+    const [apellido, setApellido] = React.useState("");
+
+    return (
+        <div className="formulario">
+            <h2>Formulario con State</h2>
+            
+            {/* Input controlado: value + onChange */}
+            <input 
+                type="text"
+                placeholder="Ingresa tu nombre"
+                value={nombre}
+                onChange={(e) => setNombre(e.target.value)}
+            />
+            
+            <input 
+                type="text"
+                placeholder="Ingresa tu apellido"
+                value={apellido}
+                onChange={(e) => setApellido(e.target.value)}
+            />
+
+            {/* Estado se actualiza en tiempo real */}
+            <div>
+                <p>Hola, <strong>{nombre} {apellido}</strong>!</p>
+                <p>Caracteres: {nombre.length + apellido.length}</p>
+            </div>
+        </div>
+    );
+}
+
+// Input controlado: React controla el valor
+// value={state} + onChange={setState}`}
+                    />
+                </div>
+            );
+        }
+
+        /**
+         * Ejemplo 3: Lista de tareas (TODO)
+         * Demuestra state con arrays y objetos
+         */
+        function ListaTareas() {
+            // State para el input de nueva tarea
+            const [nuevaTarea, setNuevaTarea] = React.useState("");
+            
+            // State para el array de tareas
+            const [tareas, setTareas] = React.useState([
+                { id: 1, texto: "Aprender React" },
+                { id: 2, texto: "Practicar useState" }
+            ]);
+
+            // Función para agregar una tarea
+            const agregarTarea = () => {
+                if (nuevaTarea.trim() !== "") {
+                    // Creamos un nuevo array con las tareas existentes + la nueva
+                    // IMPORTANTE: No modificamos el array directamente, creamos uno nuevo
+                    const tarea = {
+                        id: Date.now(), // ID único usando timestamp
+                        texto: nuevaTarea
+                    };
+                    setTareas([...tareas, tarea]);
+                    setNuevaTarea(""); // Limpiamos el input
+                }
+            };
+
+            // Función para eliminar una tarea
+            const eliminarTarea = (id) => {
+                // Filtramos el array para excluir la tarea con el id dado
+                const tareasActualizadas = tareas.filter(tarea => tarea.id !== id);
+                setTareas(tareasActualizadas);
+            };
+
+            return (
+                <div className="formulario">
+                    <h2>📝 Lista de Tareas</h2>
+                    
+                    <div style={{display: 'flex', gap: '10px'}}>
+                        <input 
+                            type="text"
+                            placeholder="Nueva tarea..."
+                            value={nuevaTarea}
+                            onChange={(e) => setNuevaTarea(e.target.value)}
+                            onKeyPress={(e) => {
+                                // Agregar tarea al presionar Enter
+                                if (e.key === 'Enter') agregarTarea();
+                            }}
+                            style={{flex: 1}}
+                        />
+                        <button 
+                            onClick={agregarTarea}
+                            style={{width: 'auto', minWidth: '120px'}}
+                        >
+                            ➕ Agregar
+                        </button>
+                    </div>
+
+                    <ul className="lista-tareas">
+                        {tareas.map(tarea => (
+                            <li key={tarea.id} className="tarea-item">
+                                <span>{tarea.texto}</span>
+                                <button 
+                                    className="btn-eliminar"
+                                    onClick={() => eliminarTarea(tarea.id)}
+                                >
+                                    ✗ Eliminar
+                                </button>
+                            </li>
+                        ))}
+                    </ul>
+
+                    <p style={{color: '#666', marginTop: '15px'}}>
+                        Total de tareas: <strong>{tareas.length}</strong>
+                    </p>
+
+                    <MostrarCodigo 
+                        titulo="Ver código de la lista de tareas"
+                        codigo={`function ListaTareas() {
+    const [nuevaTarea, setNuevaTarea] = React.useState("");
+    const [tareas, setTareas] = React.useState([
+        { id: 1, texto: "Aprender React" },
+        { id: 2, texto: "Practicar useState" }
+    ]);
+
+    const agregarTarea = () => {
+        if (nuevaTarea.trim() !== "") {
+            const tarea = {
+                id: Date.now(),
+                texto: nuevaTarea
+            };
+            // Crear nuevo array con spread operator
+            setTareas([...tareas, tarea]);
+            setNuevaTarea("");
+        }
+    };
+
+    const eliminarTarea = (id) => {
+        // Filtrar el array
+        setTareas(tareas.filter(tarea => tarea.id !== id));
+    };
+
+    return (
+        <div>
+            <input 
+                value={nuevaTarea}
+                onChange={(e) => setNuevaTarea(e.target.value)}
+                onKeyPress={(e) => {
+                    if (e.key === 'Enter') agregarTarea();
+                }}
+            />
+            <button onClick={agregarTarea}>➕ Agregar</button>
+            
+            <ul>
+                {tareas.map(tarea => (
+                    <li key={tarea.id}>
+                        <span>{tarea.texto}</span>
+                        <button onClick={() => eliminarTarea(tarea.id)}>
+                            ✗ Eliminar
+                        </button>
+                    </li>
+                ))}
+            </ul>
+        </div>
+    );
+}`}
+                    />
+                </div>
+            );
+        }
+
+        /**
+         * Componente principal
+         */
+        function App() {
+            return (
+                <div className="container">
+                    <h1>State y useState Hook</h1>
+                    
+                    <ContadorSimple />
+                    <FormularioNombre />
+                    <ListaTareas />
+
+                    <div style={{
+                        backgroundColor: '#f0f0f0',
+                        padding: '20px',
+                        borderRadius: '8px',
+                        marginTop: '20px'
+                    }}>
+                        <h2>💡 Puntos Clave sobre State</h2>
+                        <ul>
+                            <li><strong>Reactivo:</strong> Cuando el state cambia, el componente se re-renderiza</li>
+                            <li><strong>Inmutable:</strong> Nunca modifiques el state directamente, usa la función set</li>
+                            <li><strong>Asíncrono:</strong> Las actualizaciones de state pueden ser asíncronas</li>
+                            <li><strong>Local:</strong> Cada componente tiene su propio state independiente</li>
+                            <li><strong>Múltiple:</strong> Puedes usar useState múltiples veces en un componente</li>
+                        </ul>
+                    </div>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+
+    <!-- Navegación entre tutoriales -->
+    <nav style="position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: white; padding: 15px 30px; border-radius: 50px; box-shadow: 0 10px 40px rgba(0,0,0,0.2); display: flex; gap: 15px; z-index: 1000;">
+        <a href="../02-props/index.html" style="text-decoration: none; padding: 10px 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 25px; font-weight: 600; transition: all 0.3s; display: inline-block;">
+            ← Props
+        </a>
+        <a href="../index.html" style="text-decoration: none; padding: 10px 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 25px; font-weight: 600; transition: all 0.3s; display: inline-block;">
+            🏠 Índice
+        </a>
+        <a href="../04-eventos/index.html" style="text-decoration: none; padding: 10px 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 25px; font-weight: 600; transition: all 0.3s; display: inline-block;">
+            Eventos →
+        </a>
+    </nav>
+</body>
+</html>

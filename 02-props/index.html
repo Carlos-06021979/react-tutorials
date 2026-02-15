@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>02 - Props en React</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 900px;
+            margin: 50px auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #61dafb;
+            border-bottom: 3px solid #61dafb;
+            padding-bottom: 10px;
+        }
+        .tarjeta-usuario {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            margin: 15px 0;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .tarjeta-producto {
+            border: 2px solid #ddd;
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .badge {
+            background-color: #61dafb;
+            color: #000;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+        .precio {
+            font-size: 24px;
+            font-weight: bold;
+            color: #667eea;
+        }
+        .btn-ver-codigo {
+            background-color: #667eea;
+            color: white;
+            padding: 8px 16px;
+            font-size: 14px;
+            margin-top: 10px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .btn-ver-codigo:hover {
+            background-color: #5568d3;
+        }
+        .codigo-colapsable {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+        }
+        .codigo-colapsable.mostrar {
+            max-height: 2000px;
+            transition: max-height 0.5s ease-in;
+        }
+        .codigo {
+            background-color: #2d2d2d;
+            color: #00ff00;
+            padding: 15px;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            overflow-x: auto;
+            margin: 10px 0;
+            white-space: pre-wrap;
+        }
+        .contenedor-boton-codigo {
+            margin-top: 20px;
+            margin-bottom: 10px;
+            padding-top: 15px;
+            border-top: 1px dashed #ddd;
+        }
+        .contenedor-boton-codigo .codigo {
+            background-color: #2d2d2d !important;
+            color: #00ff00 !important;
+            padding: 15px !important;
+            margin: 10px 0 !important;
+            border-radius: 6px !important;
+            font-family: 'Courier New', monospace !important;
+            font-size: 14px !important;
+            line-height: 1.5 !important;
+            overflow-x: auto !important;
+            white-space: pre-wrap !important;
+            word-wrap: break-word !important;
+            border: none !important;
+            box-shadow: none !important;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        // ============================================
+        // COMPONENTE PARA MOSTRAR CÓDIGO
+        // ============================================
+        
+        function MostrarCodigo({ codigo, titulo = "Ver código fuente" }) {
+            const [mostrar, setMostrar] = React.useState(false);
+            
+            return (
+                <div className="contenedor-boton-codigo">
+                    <button 
+                        className="btn-ver-codigo"
+                        onClick={() => setMostrar(!mostrar)}
+                    >
+                        {mostrar ? '📕 Ocultar código' : '📖 ' + titulo}
+                    </button>
+                    <div className={`codigo-colapsable ${mostrar ? 'mostrar' : ''}`}>
+                        <div className="codigo" style={{marginTop: '10px'}}>
+                            {codigo}
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // ============================================
+        // PROPS - Propiedades de Componentes
+        // ============================================
+        
+        /**
+         * Los props son argumentos que pasamos a los componentes
+         * Funcionan como los parámetros de una función
+         * Los props son de SOLO LECTURA (inmutables)
+         */
+
+        /**
+         * Componente que recibe props
+         * @param {Object} props - Objeto con todas las propiedades
+         */
+        function TarjetaUsuario(props) {
+            // Accedemos a los props usando props.nombreDeLaPropiedad
+            return (
+                <div className="tarjeta-usuario">
+                    <h2>👤 {props.nombre}</h2>
+                    <p><strong>Edad:</strong> {props.edad} años</p>
+                    <p><strong>Profesión:</strong> {props.profesion}</p>
+                    <p><strong>Email:</strong> {props.email}</p>
+
+                    <MostrarCodigo 
+                        titulo="Ver código"
+                        codigo={`function TarjetaUsuario(props) {
+    return (
+        <div className="tarjeta-usuario">
+            <h2>👤 {props.nombre}</h2>
+            <p><strong>Edad:</strong> {props.edad} años</p>
+            <p><strong>Profesión:</strong> {props.profesion}</p>
+            <p><strong>Email:</strong> {props.email}</p>
+        </div>
+    );
+}
+
+// Uso:
+<TarjetaUsuario 
+    nombre="Juan Pérez"
+    edad={35}
+    profesion="Diseñador UX"
+    email="juan@ejemplo.com"
+/>`}
+                    />
+                </div>
+            );
+        }
+
+        /**
+         * Forma alternativa: Destructuración de props
+         * Esto hace el código más limpio y fácil de leer
+         */
+        function TarjetaProducto({ nombre, precio, enStock, categoria }) {
+            return (
+                <div className="tarjeta-producto">
+                    <div>
+                        <h3>{nombre}</h3>
+                        <p style={{ color: '#666', margin: '5px 0' }}>
+                            Categoría: {categoria}
+                        </p>
+                        {/* Renderizado condicional basado en props */}
+                        {enStock ? (
+                            <span className="badge">✓ Disponible</span>
+                        ) : (
+                            <span className="badge" style={{backgroundColor: '#ff6b6b'}}>
+                                ✗ Agotado
+                            </span>
+                        )}
+                    </div>
+                        <div className="precio">
+                        ${precio}
+                    </div>
+
+                    <MostrarCodigo 
+                        titulo="Ver código con destructuring"
+                        codigo={`// Destructuración de props (forma recomendada)
+function TarjetaProducto({ nombre, precio, enStock, categoria }) {
+    return (
+        <div className="tarjeta-producto">
+            <div>
+                <h3>{nombre}</h3>
+                <p>Categoría: {categoria}</p>
+                {enStock ? (
+                    <span className="badge">✓ Disponible</span>
+                ) : (
+                    <span className="badge">✗ Agotado</span>
+                )}
+            </div>
+            <div className="precio">
+                $\{precio}
+            </div>
+        </div>
+    );
+}`}
+                    />
+                </div>
+            );
+        }
+
+        /**
+         * Props por defecto
+         * Si no se pasa un prop, se usa el valor por defecto
+         */
+        function Saludo({ nombre = "Visitante", estiloEspecial = false }) {
+            const estilo = estiloEspecial ? {
+                background: '#ffeaa7',
+                padding: '15px',
+                borderRadius: '8px',
+                border: '2px dashed #fdcb6e'
+            } : {
+                padding: '15px'
+            };
+
+            return (
+                <div>
+                    <div style={estilo}>
+                        <h3>¡Hola, {nombre}! 👋</h3>
+                    </div>
+
+                    <MostrarCodigo 
+                    titulo="Ver código de props por defecto"
+                    codigo={`// Props con valores por defecto
+function Saludo({ nombre = "Visitante", estiloEspecial = false }) {
+    const estilo = estiloEspecial ? {
+        background: '#ffeaa7',
+        padding: '15px',
+        borderRadius: '8px',
+        border: '2px dashed #fdcb6e'
+    } : {
+        padding: '15px'
+    };
+
+    return (
+        <div style={estilo}>
+            <h3>¡Hola, {nombre}! 👋</h3>
+        </div>
+    );
+}
+
+// Uso:
+<Saludo />  {/* nombre = "Visitante", estiloEspecial = false */}
+<Saludo nombre="Carlos" />  {/* estiloEspecial = false */}
+<Saludo nombre="María" estiloEspecial={true} />  {/* Todos custom */}`}
+                    />
+                </div>
+            );
+        }
+
+        /**
+         * Props children
+         * "children" es un prop especial que representa el contenido
+         * entre las etiquetas de apertura y cierre del componente
+         */
+        function Contenedor({ titulo, children }) {
+            return (
+                <div style={{
+                    border: '2px solid #61dafb',
+                    borderRadius: '8px',
+                    padding: '20px',
+                    margin: '20px 0'
+                }}>
+                    <h2 style={{ color: '#61dafb', marginTop: 0 }}>
+                        {titulo}
+                    </h2>
+                    <div>
+                        {children}
+                    </div>
+
+                    <MostrarCodigo 
+                        titulo="Ver código del prop children"
+                        codigo={`// Props children - Contenido entre etiquetas
+function Contenedor({ titulo, children }) {
+    return (
+        <div style={{
+            border: '2px solid #61dafb',
+            borderRadius: '8px',
+            padding: '20px',
+            margin: '20px 0'
+        }}>
+            <h2 style={{ color: '#61dafb', marginTop: 0 }}>
+                {titulo}
+            </h2>
+            <div>
+                {children}  {/* Aquí se renderiza el contenido */}
+            </div>
+        </div>
+    );
+}
+
+// Uso:
+<Contenedor titulo="Mi Título">
+    {/* Todo esto es el prop 'children' */}
+    <p>Este es el contenido</p>
+    <button>Click aquí</button>
+    <OtroComponente />
+</Contenedor>`}
+                    />
+                </div>
+            );
+        }
+
+        /**
+         * Componente principal
+         */
+        function App() {
+            // Podemos definir datos y pasarlos como props
+            const usuarioActual = {
+                nombre: "María García",
+                edad: 28,
+                profesion: "Desarrolladora Frontend",
+                email: "maria@ejemplo.com"
+            };
+
+            return (
+                <div className="container">
+                    <h1>Props en React</h1>
+                    
+                    {/* Pasando props individualmente */}
+                    <TarjetaUsuario 
+                        nombre="Juan Pérez"
+                        edad={35}
+                        profesion="Diseñador UX"
+                        email="juan@ejemplo.com"
+                    />
+
+                    {/* Spread operator para pasar múltiples props */}
+                    <TarjetaUsuario {...usuarioActual} />
+
+                    <Contenedor titulo="📦 Productos Disponibles">
+                        {/* Props de diferentes tipos */}
+                        <TarjetaProducto 
+                            nombre="Laptop HP"
+                            precio={899}
+                            enStock={true}
+                            categoria="Electrónica"
+                        />
+                        <TarjetaProducto 
+                            nombre="Teclado Mecánico"
+                            precio={120}
+                            enStock={false}
+                            categoria="Accesorios"
+                        />
+                        <TarjetaProducto 
+                            nombre="Mouse Inalámbrico"
+                            precio={45}
+                            enStock={true}
+                            categoria="Accesorios"
+                        />
+                    </Contenedor>
+
+                    <Contenedor titulo="🎯 Props por Defecto">
+                        {/* Sin pasar nombre, usa el valor por defecto */}
+                        <Saludo />
+                        
+                        {/* Pasando props opcionales */}
+                        <Saludo nombre="Carlos" estiloEspecial={true} />
+                    </Contenedor>
+
+                    <div style={{
+                        backgroundColor: '#f0f0f0',
+                        padding: '20px',
+                        borderRadius: '8px',
+                        marginTop: '20px'
+                    }}>
+                        <h2>💡 Puntos Clave sobre Props</h2>
+                        <ul>
+                            <li><strong>Inmutables:</strong> No puedes modificar los props dentro del componente</li>
+                            <li><strong>Unidireccionales:</strong> Los datos fluyen de padre a hijo</li>
+                            <li><strong>Cualquier tipo:</strong> Pueden ser strings, números, booleanos, objetos, arrays, funciones, etc.</li>
+                            <li><strong>Reutilización:</strong> Permiten crear componentes reutilizables y dinámicos</li>
+                        </ul>
+                    </div>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+
+    <!-- Navegación entre tutoriales -->
+    <nav style="position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: white; padding: 15px 30px; border-radius: 50px; box-shadow: 0 10px 40px rgba(0,0,0,0.2); display: flex; gap: 15px; z-index: 1000;">
+        <a href="../01-componentes-basicos/index.html" style="text-decoration: none; padding: 10px 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 25px; font-weight: 600; transition: all 0.3s; display: inline-block;">
+            ← Componentes
+        </a>
+        <a href="../index.html" style="text-decoration: none; padding: 10px 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 25px; font-weight: 600; transition: all 0.3s; display: inline-block;">
+            🏠 Índice
+        </a>
+        <a href="../03-state-useState/index.html" style="text-decoration: none; padding: 10px 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 25px; font-weight: 600; transition: all 0.3s; display: inline-block;">
+            State →
+        </a>
+    </nav>
+</body>
+</html>

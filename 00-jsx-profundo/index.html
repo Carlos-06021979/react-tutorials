@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>00 - JSX en Profundidad</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 1000px;
+            margin: 50px auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #61dafb;
+            border-bottom: 3px solid #61dafb;
+            padding-bottom: 10px;
+        }
+        .seccion {
+            background-color: #f9f9f9;
+            padding: 25px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        .ejemplo {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border-left: 4px solid #61dafb;
+        }
+        .codigo {
+            background-color: #2d2d2d;
+            color: #00ff00;
+            padding: 15px;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            overflow-x: auto;
+            margin: 15px 0;
+        }
+        .comparacion {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin: 20px 0;
+        }
+        .lado {
+            padding: 15px;
+            border-radius: 8px;
+        }
+        .jsx-lado {
+            background-color: #e3f2fd;
+            border: 2px solid #2196f3;
+        }
+        .js-lado {
+            background-color: #fff3e0;
+            border: 2px solid #ff9800;
+        }
+        .resultado {
+            background-color: #d4edda;
+            border: 1px solid #c3e6cb;
+            padding: 15px;
+            border-radius: 6px;
+            margin: 10px 0;
+        }
+        .advertencia {
+            background-color: #fff3cd;
+            border: 1px solid #ffc107;
+            padding: 15px;
+            border-radius: 6px;
+            margin: 10px 0;
+        }
+        .btn-ver-codigo {
+            background-color: #667eea;
+            color: white;
+            padding: 8px 16px;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+        .btn-ver-codigo:hover {
+            background-color: #5568d3;
+        }
+        .codigo-colapsable {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+        }
+        .codigo-colapsable.mostrar {
+            max-height: 2000px;
+            transition: max-height 0.5s ease-in;
+        }
+        .contenedor-boton-codigo {
+            margin-top: 20px;
+            margin-bottom: 10px;
+            padding-top: 15px;
+            border-top: 1px dashed #ddd;
+        }
+        .contenedor-boton-codigo .codigo {
+            background-color: #2d2d2d !important;
+            color: #00ff00 !important;
+            padding: 15px !important;
+            margin: 10px 0 !important;
+            border-radius: 6px !important;
+            font-family: 'Courier New', monospace !important;
+            font-size: 14px !important;
+            line-height: 1.5 !important;
+            overflow-x: auto !important;
+            white-space: pre-wrap !important;
+            word-wrap: break-word !important;
+            border: none !important;
+            box-shadow: none !important;
+        }
+        .error {
+            background-color: #f8d7da;
+            border: 1px solid #f5c6cb;
+            padding: 15px;
+            border-radius: 6px;
+            margin: 10px 0;
+        }
+        .tarjeta-demo {
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        button {
+            background-color: #61dafb;
+            color: #000;
+            border: none;
+            padding: 10px 20px;
+            margin: 5px;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #4fa8c5;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        // ============================================
+        // COMPONENTE PARA MOSTRAR CÓDIGO
+        // ============================================
+        
+        function MostrarCodigo({ codigo, titulo = "Ver código fuente" }) {
+            const [mostrar, setMostrar] = React.useState(false);
+            
+            return (
+                <div className="contenedor-boton-codigo">
+                    <button 
+                        className="btn-ver-codigo"
+                        onClick={() => setMostrar(!mostrar)}
+                    >
+                        {mostrar ? '📕 Ocultar código' : '📖 ' + titulo}
+                    </button>
+                    <div className={`codigo-colapsable ${mostrar ? 'mostrar' : ''}`}>
+                        <div className="codigo" style={{marginTop: '10px'}}>
+                            {codigo}
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // ============================================
+        // JSX EN PROFUNDIDAD
+        // ============================================
+        
+        /**
+         * JSX (JavaScript XML) es una extensión de sintaxis para JavaScript
+         * que permite escribir código que parece HTML dentro de JavaScript.
+         * 
+         * ¡IMPORTANTE! JSX NO ES HTML, es JavaScript disfrazado.
+         * Babel transforma JSX en llamadas a React.createElement()
+         */
+
+        // ============================================
+        // 1. EXPRESIONES EN JSX
+        // ============================================
+        
+        function ExpresionesJSX() {
+            // Variables
+            const nombre = "Carlos";
+            const edad = 25;
+            
+            // Objetos
+            const persona = {
+                nombre: "María",
+                apellido: "González",
+                edad: 30
+            };
+            
+            // Arrays
+            const numeros = [1, 2, 3, 4, 5];
+            
+            // Funciones
+            const saludar = (nombre) => `¡Hola, ${nombre}!`;
+            const sumar = (a, b) => a + b;
+            
+            // Operaciones
+            const precio = 100;
+            const impuesto = 0.16;
+
+            return (
+                <div className="seccion">
+                    <h2>1️⃣ Expresiones en JSX</h2>
+                    
+                    <div className="ejemplo">
+                        <h3>Variables simples:</h3>
+                        <p>Nombre: {nombre}</p>
+                        <p>Edad: {edad}</p>
+                        
+                        <h3>Objetos:</h3>
+                        <p>{persona.nombre} {persona.apellido} - {persona.edad} años</p>
+                        
+                        <h3>Arrays:</h3>
+                        <p>Números: {numeros.join(', ')}</p>
+                        
+                        <h3>Llamadas a funciones:</h3>
+                        <p>{saludar("React")}</p>
+                        <p>2 + 3 = {sumar(2, 3)}</p>
+                        
+                        <h3>Operaciones matemáticas:</h3>
+                        <p>Precio: ${precio}</p>
+                        <p>Impuesto: ${precio * impuesto}</p>
+                        <p>Total: ${precio + (precio * impuesto)}</p>
+                        
+                        <h3>Operadores ternarios:</h3>
+                        <p>¿Es mayor de edad? {edad >= 18 ? "✅ Sí" : "❌ No"}</p>
+                        
+                        <h3>Template literals:</h3>
+                        <p>{`Bienvenido ${nombre}, tienes ${edad} años`}</p>
+                    </div>
+
+                    <div className="codigo">
+{`// Las llaves {} permiten insertar JavaScript
+<p>{nombre}</p>               // Variable
+<p>{2 + 2}</p>                // Operación
+<p>{persona.nombre}</p>       // Propiedad de objeto
+<p>{saludar("React")}</p>     // Función
+<p>{edad >= 18 ? "Sí" : "No"}</p> // Ternario`}
+                    </div>
+
+                    <div className="advertencia">
+                        <strong>⚠️ Nota:</strong> No puedes insertar objetos directamente en JSX.
+                        <code> {`{persona}`} </code> causará un error. Debes acceder a sus propiedades.
+                    </div>
+
+                    <MostrarCodigo 
+                        titulo="Ver código de este componente"
+                        codigo={`function ExpresionesJSX() {
+    // Variables
+    const nombre = "Carlos";
+    const edad = 25;
+    
+    // Objetos
+    const persona = {
+        nombre: "María",
+        apellido: "González",
+        edad: 30
+    };
+    
+    // Arrays
+    const numeros = [1, 2, 3, 4, 5];
+    
+    // Funciones
+    const saludar = (nombre) => \`¡Hola, \${nombre}!\`;
+    const sumar = (a, b) => a + b;
+    
+    // Operaciones
+    const precio = 100;
+    const impuesto = 0.16;
+
+    return (
+        <div className="ejemplo">
+            <h3>Variables simples:</h3>
+            <p>Nombre: {nombre}</p>
+            <p>Edad: {edad}</p>
+            
+            <h3>Objetos:</h3>
+            <p>{persona.nombre} {persona.apellido}</p>
+            
+            <h3>Llamadas a funciones:</h3>
+            <p>{saludar("React")}</p>
+            <p>2 + 3 = {sumar(2, 3)}</p>
+            
+            <h3>Operadores ternarios:</h3>
+            <p>¿Es mayor de edad? {edad >= 18 ? "✅ Sí" : "❌ No"}</p>
+        </div>
+    );
+}`}
+                    />
+                </div>
+            );
+        }
+
+        // ============================================
+        // 2. ATRIBUTOS EN JSX
+        // ============================================
+        
+        function AtributosJSX() {
+            const urlImagen = "https://via.placeholder.com/150";
+            const textoAlt = "Imagen de ejemplo";
+            const estiloPersonalizado = {
+                color: 'blue',
+                fontSize: '20px',
+                fontWeight: 'bold'
+            };
+            const claseCSS = "tarjeta-demo";
+            const estaDeshabilitado = false;
+
+            return (
+                <div className="seccion">
+                    <h2>2️⃣ Atributos en JSX</h2>
+                    
+                    <div className="ejemplo">
+                        <h3>className (no class):</h3>
+                        <div className="resultado">
+                            {/* En JSX usamos className en lugar de class */}
+                            <p className="texto-importante">Este texto tiene una clase CSS</p>
+                        </div>
+
+                        <h3>htmlFor (no for):</h3>
+                        <label htmlFor="mi-input">Etiqueta con htmlFor:</label>
+                        <input id="mi-input" type="text" placeholder="Input asociado" />
+
+                        <h3>Atributos con valores dinámicos:</h3>
+                        <img src={urlImagen} alt={textoAlt} style={{borderRadius: '8px'}} />
+
+                        <h3>Style como objeto:</h3>
+                        <p style={estiloPersonalizado}>
+                            Texto con estilo inline como objeto
+                        </p>
+                        
+                        {/* Propiedades CSS en camelCase */}
+                        <p style={{
+                            backgroundColor: '#ffeb3b',
+                            padding: '10px',
+                            borderRadius: '5px',
+                            fontSize: '18px'
+                        }}>
+                            Estilos inline directos (camelCase)
+                        </p>
+
+                        <h3>Atributos booleanos:</h3>
+                        <button disabled={estaDeshabilitado}>
+                            Botón {estaDeshabilitado ? "Deshabilitado" : "Habilitado"}
+                        </button>
+                        
+                        {/* Si el valor es true, puedes omitir el valor */}
+                        <button disabled>Siempre deshabilitado</button>
+
+                        <h3>Múltiples clases (concatenación):</h3>
+                        <div className={`${claseCSS} otra-clase`}>
+                            Múltiples clases CSS
+                        </div>
+
+                        {/* Clases condicionales */}
+                        <div className={estaDeshabilitado ? "inactivo" : "activo"}>
+                            Clase condicional
+                        </div>
+                    </div>
+
+                    <div className="codigo">
+{`// INCORRECTO (HTML):
+<div class="mi-clase"></div>
+<label for="input"></label>
+<p style="color: red;"></p>
+
+// CORRECTO (JSX):
+<div className="mi-clase"></div>
+<label htmlFor="input"></label>
+<p style={{color: 'red'}}></p>`}
+                    </div>
+
+                    <MostrarCodigo 
+                        titulo="Ver código de AtributosJSX"
+                        codigo={`function AtributosJSX() {
+    const urlImagen = "https://via.placeholder.com/150";
+    const estiloPersonalizado = {
+        color: 'blue',
+        fontSize: '20px',
+        fontWeight: 'bold'
+    };
+    const estaDeshabilitado = false;
+
+    return (
+        <div>
+            {/* className en lugar de class */}
+            <div className="resultado">
+                <p className="texto-importante">Texto con clase CSS</p>
+            </div>
+
+            {/* htmlFor en lugar de for */}
+            <label htmlFor="mi-input">Etiqueta:</label>
+            <input id="mi-input" type="text" />
+
+            {/* Style como objeto */}
+            <p style={estiloPersonalizado}>Texto con estilo</p>
+            
+            <p style={{
+                backgroundColor: '#ffeb3b',
+                padding: '10px',
+                borderRadius: '5px'
+            }}>
+                Estilos inline (camelCase)
+            </p>
+
+            {/* Atributos booleanos */}
+            <button disabled={estaDeshabilitado}>
+                Botón {estaDeshabilitado ? "Deshabilitado" : "Habilitado"}
+            </button>
+        </div>
+    );
+}`}
+                    />
+                </div>
+            );
+        }
+
+        // ============================================
+        // 3. JSX vs JavaScript puro
+        // ============================================
+        
+        function JSXvsJavaScript() {
+            return (
+                <div className="seccion">
+                    <h2>3️⃣ JSX vs JavaScript Puro</h2>
+                    
+                    <div className="comparacion">
+                        <div className="jsx-lado">
+                            <h3>Con JSX 😊</h3>
+                            <div className="codigo" style={{backgroundColor: '#e3f2fd', color: '#000'}}>
+{`const elemento = (
+  <div className="saludo">
+    <h1>¡Hola!</h1>
+    <p>Bienvenido a React</p>
+  </div>
+);`}
+                            </div>
+                            <p><strong>✅ Ventajas:</strong></p>
+                            <ul>
+                                <li>Más legible</li>
+                                <li>Parece HTML</li>
+                                <li>Menos código</li>
+                            </ul>
+                        </div>
+
+                        <div className="js-lado">
+                            <h3>Sin JSX 😰</h3>
+                            <div className="codigo" style={{backgroundColor: '#fff3e0', color: '#000'}}>
+{`const elemento = 
+  React.createElement(
+    'div',
+    {className: 'saludo'},
+    React.createElement('h1', null, '¡Hola!'),
+    React.createElement('p', null, 'Bienvenido a React')
+  );`}
+                            </div>
+                            <p><strong>❌ Desventajas:</strong></p>
+                            <ul>
+                                <li>Difícil de leer</li>
+                                <li>Verbose</li>
+                                <li>Más propenso a errores</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div className="resultado">
+                        <strong>Babel transforma JSX automáticamente:</strong>
+                        <p>JSX es solo "azúcar sintáctico" (syntactic sugar) para React.createElement()</p>
+                    </div>
+
+                    <MostrarCodigo 
+                        titulo="Ver comparación JSX vs JavaScript"
+                        codigo={`// CON JSX (Fácil de leer) ✅
+const elemento = (
+  <div className="saludo">
+    <h1>¡Hola!</h1>
+    <p>Bienvenido a React</p>
+  </div>
+);
+
+// SIN JSX (Difícil de leer) ❌
+const elemento = React.createElement(
+  'div',
+  {className: 'saludo'},
+  React.createElement('h1', null, '¡Hola!'),
+  React.createElement('p', null, 'Bienvenido a React')
+);
+
+// Ambos producen el mismo resultado
+// JSX es transpilado a React.createElement por Babel`}
+                    />
+                </div>
+            );
+        }
+
+        // ============================================
+        // 4. FRAGMENTOS
+        // ============================================
+        
+        function FragmentosJSX() {
+            // Un componente DEBE retornar un solo elemento padre
+            // Los Fragmentos nos permiten agrupar sin agregar nodos al DOM
+
+            return (
+                <div className="seccion">
+                    <h2>4️⃣ Fragmentos en JSX</h2>
+                    
+                    <div className="ejemplo">
+                        <h3>Problema: Múltiples elementos raíz</h3>
+                        <div className="error">
+{`// ❌ ESTO NO FUNCIONA:
+function Componente() {
+  return (
+    <h1>Título</h1>
+    <p>Párrafo</p>
+  );
+}`}
+                        </div>
+
+                        <h3>Solución 1: Wrapper div</h3>
+                        <div className="advertencia">
+{`// ⚠️ FUNCIONA pero agrega un div innecesario:
+function Componente() {
+  return (
+    <div>
+      <h1>Título</h1>
+      <p>Párrafo</p>
+    </div>
+  );
+}`}
+                        </div>
+
+                        <h3>Solución 2: Fragment explícito</h3>
+                        <div className="resultado">
+{`// ✅ MEJOR - No agrega nodos al DOM:
+function Componente() {
+  return (
+    <React.Fragment>
+      <h1>Título</h1>
+      <p>Párrafo</p>
+    </React.Fragment>
+  );
+}`}
+                        </div>
+
+                        <h3>Solución 3: Fragment corto (sintaxis azucarada)</h3>
+                        <div className="resultado">
+{`// ✅ MÁS COMÚN - Sintaxis corta:
+function Componente() {
+  return (
+    <>
+      <h1>Título</h1>
+      <p>Párrafo</p>
+    </>
+  );
+}`}
+                        </div>
+
+                        <ComponenteConFragment />
+                    </div>
+
+                    <div className="advertencia">
+                        <strong>💡 Nota:</strong> La sintaxis corta <code>&lt;&gt;&lt;/&gt;</code> no puede 
+                        tener atributos. Si necesitas una key, usa <code>&lt;React.Fragment&gt;</code>
+                    </div>
+
+                    <MostrarCodigo 
+                        titulo="Ver ejemplo de Fragments"
+                        codigo={`// ❌ ERROR - No puedes retornar múltiples elementos
+function Componente() {
+  return (
+    <h1>Título</h1>
+    <p>Párrafo</p>
+  );
+}
+
+// ✅ SOLUCIÓN 1 - Fragment explícito
+function Componente() {
+  return (
+    <React.Fragment>
+      <h1>Título</h1>
+      <p>Párrafo</p>
+    </React.Fragment>
+  );
+}
+
+// ✅ SOLUCIÓN 2 - Fragment corto (más común)
+function Componente() {
+  return (
+    <>
+      <h1>Título</h1>
+      <p>Párrafo</p>
+    </>
+  );
+}
+
+// Con key (solo Fragment explícito)
+items.map(item => (
+  <React.Fragment key={item.id}>
+    <dt>{item.term}</dt>
+    <dd>{item.description}</dd>
+  </React.Fragment>
+));`}
+                    />
+                </div>
+            );
+        }
+
+        function ComponenteConFragment() {
+            return (
+                <>
+                    <h4>Este componente usa Fragment</h4>
+                    <p>No hay div contenedor innecesario en el DOM</p>
+                </>
+            );
+        }
+
+        // ============================================
+        // 5. COMENTARIOS EN JSX
+        // ============================================
+        
+        function ComentariosJSX() {
+            return (
+                <div className="seccion">
+                    <h2>5️⃣ Comentarios en JSX</h2>
+                    
+                    <div className="ejemplo">
+                        <div className="codigo">
+{`// Fuera de JSX: comentarios JavaScript normales
+/* También funcionan los comentarios de bloque */
+
+return (
+  <div>
+    {/* Dentro de JSX: comentarios entre llaves */}
+    
+    {/* 
+      También puedes hacer
+      comentarios multilínea
+    */}
+    
+    <h1>Título</h1>
+    
+    {/* No uses // dentro de JSX, no funcionará */}
+  </div>
+);`}
+                        </div>
+
+                        {/* Este es un comentario en JSX */}
+                        <p>Los comentarios en JSX deben estar entre llaves y usar la sintaxis /* */</p>
+                        
+                        {/*
+                          Este es un comentario
+                          multilínea en JSX
+                        */}
+                    </div>
+
+                    <div className="error">
+                        <strong>❌ Incorrecto:</strong>
+                        <div className="codigo">
+{`<div>
+  // Esto no es un comentario válido en JSX
+  <p>Texto</p>
+</div>`}
+                        </div>
+                    </div>
+
+                    <div className="resultado">
+                        <strong>✅ Correcto:</strong>
+                        <div className="codigo">
+{`<div>
+  {/* Este sí es un comentario válido */}
+  <p>Texto</p>
+</div>`}
+                        </div>
+                    </div>
+
+                    <MostrarCodigo 
+                        titulo="Ver más ejemplos de comentarios"
+                        codigo={`// Fuera del JSX: comentarios JavaScript normales
+// Este es un comentario de una línea
+/* Este es un comentario de múltiples líneas */
+
+function Componente() {
+  // Comentarios fuera del return son normales
+  const valor = 10; // También aquí
+  
+  return (
+    <div>
+      {/* Dentro de JSX: SIEMPRE entre llaves y con sintaxis /* */ */}
+      
+      {/* 
+        Comentario multilínea en JSX
+        Línea 2
+        Línea 3
+      */}
+      
+      <h1>Título</h1>
+      
+      {/* No uses // dentro de JSX, causará error */}
+      
+      <p>Texto</p>
+    </div>
+  );
+}`}
+                    />
+                </div>
+            );
+        }
+
+        // ============================================
+        // 6. DIFERENCIAS HTML vs JSX
+        // ============================================
+        
+        function DiferenciasHTMLvsJSX() {
+            return (
+                <div className="seccion">
+                    <h2>6️⃣ Diferencias Clave: HTML vs JSX</h2>
+                    
+                    <div className="ejemplo">
+                        <table style={{width: '100%', borderCollapse: 'collapse'}}>
+                            <thead>
+                                <tr style={{backgroundColor: '#61dafb'}}>
+                                    <th style={{padding: '10px', border: '1px solid #ddd'}}>HTML</th>
+                                    <th style={{padding: '10px', border: '1px solid #ddd'}}>JSX</th>
+                                    <th style={{padding: '10px', border: '1px solid #ddd'}}>Razón</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td style={{padding: '10px', border: '1px solid #ddd'}}><code>class</code></td>
+                                    <td style={{padding: '10px', border: '1px solid #ddd'}}><code>className</code></td>
+                                    <td style={{padding: '10px', border: '1px solid #ddd'}}>class es palabra reservada en JS</td>
+                                </tr>
+                                <tr>
+                                    <td style={{padding: '10px', border: '1px solid #ddd'}}><code>for</code></td>
+                                    <td style={{padding: '10px', border: '1px solid #ddd'}}><code>htmlFor</code></td>
+                                    <td style={{padding: '10px', border: '1px solid #ddd'}}>for es palabra reservada en JS</td>
+                                </tr>
+                                <tr>
+                                    <td style={{padding: '10px', border: '1px solid #ddd'}}><code>onclick</code></td>
+                                    <td style={{padding: '10px', border: '1px solid #ddd'}}><code>onClick</code></td>
+                                    <td style={{padding: '10px', border: '1px solid #ddd'}}>JSX usa camelCase</td>
+                                </tr>
+                                <tr>
+                                    <td style={{padding: '10px', border: '1px solid #ddd'}}><code>onchange</code></td>
+                                    <td style={{padding: '10px', border: '1px solid #ddd'}}><code>onChange</code></td>
+                                    <td style={{padding: '10px', border: '1px solid #ddd'}}>JSX usa camelCase</td>
+                                </tr>
+                                <tr>
+                                    <td style={{padding: '10px', border: '1px solid #ddd'}}><code>style="color: red;"</code></td>
+                                    <td style={{padding: '10px', border: '1px solid #ddd'}}><code>{`style={{color: 'red'}}`}</code></td>
+                                    <td style={{padding: '10px', border: '1px solid #ddd'}}>Style es un objeto en JSX</td>
+                                </tr>
+                                <tr>
+                                    <td style={{padding: '10px', border: '1px solid #ddd'}}><code>tabindex</code></td>
+                                    <td style={{padding: '10px', border: '1px solid #ddd'}}><code>tabIndex</code></td>
+                                    <td style={{padding: '10px', border: '1px solid #ddd'}}>JSX usa camelCase</td>
+                                </tr>
+                                <tr>
+                                    <td style={{padding: '10px', border: '1px solid #ddd'}}><code>maxlength</code></td>
+                                    <td style={{padding: '10px', border: '1px solid #ddd'}}><code>maxLength</code></td>
+                                    <td style={{padding: '10px', border: '1px solid #ddd'}}>JSX usa camelCase</td>
+                                </tr>
+                                <tr>
+                                    <td style={{padding: '10px', border: '1px solid #ddd'}}><code>&lt;br&gt;</code></td>
+                                    <td style={{padding: '10px', border: '1px solid #ddd'}}><code>&lt;br /&gt;</code></td>
+                                    <td style={{padding: '10px', border: '1px solid #ddd'}}>JSX requiere cerrar etiquetas</td>
+                                </tr>
+                                <tr>
+                                    <td style={{padding: '10px', border: '1px solid #ddd'}}><code>&lt;img&gt;</code></td>
+                                    <td style={{padding: '10px', border: '1px solid #ddd'}}><code>&lt;img /&gt;</code></td>
+                                    <td style={{padding: '10px', border: '1px solid #ddd'}}>JSX requiere cerrar etiquetas</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div className="resultado">
+                        <h3>💡 Regla general:</h3>
+                        <ul>
+                            <li>Atributos HTML con guiones → camelCase en JSX</li>
+                            <li>Todas las etiquetas deben cerrarse</li>
+                            <li>Eventos siempre en camelCase</li>
+                        </ul>
+                    </div>
+
+                    <MostrarCodigo 
+                        titulo="Ver ejemplos de conversión HTML → JSX"
+                        codigo={`// HTML → JSX Conversión
+
+// class → className
+<div class="container"></div>  // HTML
+<div className="container"></div>  // JSX
+
+// for → htmlFor
+<label for="name">Nombre</label>  // HTML
+<label htmlFor="name">Nombre</label>  // JSX
+
+// onclick → onClick
+<button onclick="handleClick()">Click</button>  // HTML
+<button onClick={handleClick}>Click</button>  // JSX
+
+// style string → style object
+<p style="color: red; font-size: 16px;"></p>  // HTML
+<p style={{color: 'red', fontSize: '16px'}}></p>  // JSX
+
+// Etiquetas sin cerrar → Etiquetas auto-cerradas
+<img src="foto.jpg">  // HTML
+<img src="foto.jpg" />  // JSX
+
+<input type="text">  // HTML
+<input type="text" />  // JSX
+
+<br>  // HTML
+<br />  // JSX`}
+                    />
+                </div>
+            );
+        }
+
+        // ============================================
+        // 7. CASOS ESPECIALES
+        // ============================================
+        
+        function CasosEspeciales() {
+            const contenidoHTML = "<strong>Esto es HTML</strong>";
+            const datos = null;
+            const indefinido = undefined;
+            const booleano = true;
+            const array = [1, 2, 3];
+
+            return (
+                <div className="seccion">
+                    <h2>7️⃣ Casos Especiales en JSX</h2>
+                    
+                    <div className="ejemplo">
+                        <h3>1. Valores que NO se renderizan:</h3>
+                        <div className="codigo">
+{`null:      {${datos}}        // No renderiza nada
+undefined: {${indefinido}}   // No renderiza nada
+true:      {${booleano}}      // No renderiza nada
+false:     {false}     // No renderiza nada`}
+                        </div>
+                        <p>Estos valores son útiles para renderizado condicional</p>
+
+                        <h3>2. Arrays se renderizan directamente:</h3>
+                        <p>Array: {array}</p>
+                        <p>Se concatenan sin separadores</p>
+
+                        <h3>3. HTML como string (XSS Protection):</h3>
+                        <div className="advertencia">
+                            <p>String con HTML: {contenidoHTML}</p>
+                            <p>React escapa el HTML por seguridad (protección XSS)</p>
+                        </div>
+
+                        <h3>4. dangerouslySetInnerHTML (usar con cuidado):</h3>
+                        <div 
+                            className="error"
+                            dangerouslySetInnerHTML={{__html: contenidoHTML}}
+                        />
+                        <p><strong>⚠️ Advertencia:</strong> Solo usa esto si confías en el HTML</p>
+
+                        <h3>5. Etiquetas auto-cerradas:</h3>
+                        <p>Todas estas etiquetas deben cerrarse:</p>
+                        <input type="text" placeholder="Input" />
+                        <br />
+                        <hr />
+                        <img src="https://via.placeholder.com/50" alt="ejemplo" />
+
+                        <h3>6. SVG en JSX:</h3>
+                        <svg width="100" height="100" style={{border: '1px solid #ddd'}}>
+                            <circle cx="50" cy="50" r="40" fill="#61dafb" />
+                            {/* Nota: algunos atributos SVG también cambian en JSX */}
+                        </svg>
+                    </div>
+
+                    <div className="codigo">
+{`// Caracteres especiales HTML:
+<p>Menor que: &lt;</p>
+<p>Mayor que: &gt;</p>
+<p>Ampersand: &amp;</p>
+<p>Copyright: &copy;</p>
+
+// O usa el carácter directamente:
+<p>Menor que: <</p>
+<p>Mayor que: ></p>
+<p>Ampersand: &</p>
+<p>Copyright: ©</p>`}
+                    </div>
+
+                    <MostrarCodigo 
+                        titulo="Ver más casos especiales"
+                        codigo={`function CasosEspeciales() {
+    const htmlString = "<strong>HTML</strong>";
+    const datos = null;
+    const booleano = true;
+    const array = [1, 2, 3];
+    
+    return (
+        <div>
+            {/* Valores que NO se renderizan */}
+            <p>{null}</p>        {/* No renderiza nada */}
+            <p>{undefined}</p>   {/* No renderiza nada */}
+            <p>{true}</p>        {/* No renderiza nada */}
+            <p>{false}</p>       {/* No renderiza nada */}
+            
+            {/* Arrays se renderizan concatenados */}
+            <p>{array}</p>       {/* Renderiza: 123 */}
+            
+            {/* HTML como string es escapado (seguridad XSS) */}
+            <p>{htmlString}</p>  {/* Renderiza: <strong>HTML</strong> */}
+            
+            {/* dangerouslySetInnerHTML para HTML real (PELIGROSO) */}
+            <div dangerouslySetInnerHTML={{__html: htmlString}} />
+            {/* Renderiza: HTML en negrita */}
+            
+            {/* Etiquetas auto-cerradas SIEMPRE con / */}
+            <img src="foto.jpg" alt="Foto" />
+            <input type="text" />
+            <br />
+            <hr />
+            
+            {/* SVG funciona en JSX */}
+            <svg width="100" height="100">
+                <circle cx="50" cy="50" r="40" fill="blue" />
+            </svg>
+        </div>
+    );
+}`}
+                    />
+                </div>
+            );
+        }
+
+        // ============================================
+        // 8. BUENAS PRÁCTICAS
+        // ============================================
+        
+        function BuenasPracticas() {
+            // ✅ Bueno: JSX organizado y legible
+            const elementoBueno = (
+                <div className="contenedor">
+                    <h1>Título</h1>
+                    <p>Descripción</p>
+                </div>
+            );
+
+            return (
+                <div className="seccion">
+                    <h2>8️⃣ Buenas Prácticas con JSX</h2>
+                    
+                    <div className="ejemplo">
+                        <div className="resultado">
+                            <h3>✅ HACER:</h3>
+                            <ul>
+                                <li>Usar paréntesis () para JSX multilínea</li>
+                                <li>Indentar correctamente</li>
+                                <li>Un componente por archivo (en proyectos grandes)</li>
+                                <li>Nombres de componentes en PascalCase</li>
+                                <li>Usar Fragments en lugar de divs innecesarios</li>
+                                <li>Comentar código complejo</li>
+                            </ul>
+                        </div>
+
+                        <div className="error">
+                            <h3>❌ EVITAR:</h3>
+                            <ul>
+                                <li>JSX demasiado anidado (extraer componentes)</li>
+                                <li>Lógica compleja dentro del JSX</li>
+                                <li>Modificar props directamente</li>
+                                <li>divs innecesarios (usar Fragments)</li>
+                                <li>Inline functions en renderizados frecuentes</li>
+                            </ul>
+                        </div>
+
+                        <h3>Ejemplo: Extraer lógica compleja</h3>
+                        <div className="comparacion">
+                            <div className="js-lado">
+                                <h4>❌ Mal:</h4>
+                                <div className="codigo" style={{backgroundColor: '#fff3e0', color: '#000'}}>
+{`return (
+  <div>
+    {usuarios.filter(u => u.activo)
+            .map(u => u.edad > 18)
+            .sort((a,b) => a.nombre.localeCompare(b.nombre))
+            .map(u => <Usuario key={u.id} {...u} />)}
+  </div>
+);`}
+                                </div>
+                            </div>
+
+                            <div className="jsx-lado">
+                                <h4>✅ Bien:</h4>
+                                <div className="codigo" style={{backgroundColor: '#e3f2fd', color: '#000'}}>
+{`const usuariosFiltrados = usuarios
+  .filter(u => u.activo && u.edad > 18)
+  .sort((a,b) => a.nombre.localeCompare(b.nombre));
+
+return (
+  <div>
+    {usuariosFiltrados.map(u => 
+      <Usuario key={u.id} {...u} />
+    )}
+  </div>
+);`}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <MostrarCodigo 
+                        titulo="Ver ejemplo de refactorización"
+                        codigo={`// ❌ MAL: Lógica compleja dentro del JSX
+function ListaUsuarios() {
+    const usuarios = [...]; // array de usuarios
+    
+    return (
+        <div>
+            {usuarios.filter(u => u.activo)
+                    .filter(u => u.edad > 18)
+                    .sort((a,b) => a.nombre.localeCompare(b.nombre))
+                    .map(u => <Usuario key={u.id} {...u} />)}
+        </div>
+    );
+}
+
+// ✅ BIEN: Lógica extraída fuera del JSX
+function ListaUsuarios() {
+    const usuarios = [...]; // array de usuarios
+    
+    // Extraer la lógica fuera
+    const usuariosActivos = usuarios.filter(u => u.activo);
+    const mayoresDeEdad = usuariosActivos.filter(u => u.edad > 18);
+    const ordenados = mayoresDeEdad.sort((a,b) => 
+        a.nombre.localeCompare(b.nombre)
+    );
+    
+    return (
+        <div>
+            {ordenados.map(u => (
+                <Usuario key={u.id} {...u} />
+            ))}
+        </div>
+    );
+}
+
+// ✅ AÚN MEJOR: Todo en una variable clara
+function ListaUsuarios() {
+    const usuarios = [...]; // array de usuarios
+    
+    const usuariosFiltrados = usuarios
+        .filter(u => u.activo && u.edad > 18)
+        .sort((a,b) => a.nombre.localeCompare(b.nombre));
+    
+    return (
+        <div>
+            {usuariosFiltrados.map(u => (
+                <Usuario key={u.id} {...u} />
+            ))}
+        </div>
+    );
+}`}
+                    />
+                </div>
+            );
+        }
+
+        // ============================================
+        // COMPONENTE PRINCIPAL
+        // ============================================
+        
+        function App() {
+            return (
+                <div className="container">
+                    <h1>JSX en Profundidad 🚀</h1>
+                    
+                    <div className="resultado">
+                        <h3>¿Qué es JSX?</h3>
+                        <p>
+                            JSX es una <strong>extensión de sintaxis para JavaScript</strong> que 
+                            permite escribir código que parece HTML dentro de JavaScript. Fue creado 
+                            por el equipo de React para hacer el código más legible e intuitivo.
+                        </p>
+                        <p>
+                            <strong>Importante:</strong> JSX no es un lenguaje nuevo, es simplemente 
+                            JavaScript. Babel lo transforma en llamadas a <code>React.createElement()</code>.
+                        </p>
+                    </div>
+
+                    <ExpresionesJSX />
+                    <AtributosJSX />
+                    <JSXvsJavaScript />
+                    <FragmentosJSX />
+                    <ComentariosJSX />
+                    <DiferenciasHTMLvsJSX />
+                    <CasosEspeciales />
+                    <BuenasPracticas />
+
+                    <div style={{
+                        backgroundColor: '#f0f0f0',
+                        padding: '20px',
+                        borderRadius: '8px',
+                        marginTop: '20px'
+                    }}>
+                        <h2>🎯 Resumen de JSX</h2>
+                        
+                        <div className="resultado">
+                            <h3>✅ Ventajas de JSX:</h3>
+                            <ul>
+                                <li>Más legible que React.createElement()</li>
+                                <li>Integración natural con JavaScript</li>
+                                <li>Detección de errores en tiempo de compilación</li>
+                                <li>Prevención de inyección XSS</li>
+                                <li>Mejor soporte de herramientas (IDE, linters)</li>
+                            </ul>
+                        </div>
+
+                        <div className="advertencia">
+                            <h3>📝 Puntos Clave:</h3>
+                            <ul>
+                                <li>JSX es opcional (pero altamente recomendado)</li>
+                                <li>Babel transforma JSX a JavaScript</li>
+                                <li>Usa camelCase para atributos</li>
+                                <li>className en lugar de class</li>
+                                <li>Todas las etiquetas deben cerrarse</li>
+                                <li>Las expresiones van entre llaves {}</li>
+                                <li>Retorna un solo elemento raíz (o usa Fragment)</li>
+                            </ul>
+                        </div>
+
+                        <div style={{
+                            backgroundColor: '#d1ecf1',
+                            border: '1px solid #bee5eb',
+                            padding: '15px',
+                            borderRadius: '6px',
+                            marginTop: '15px'
+                        }}>
+                            <h3>💡 Consejo Final:</h3>
+                            <p>
+                                JSX puede parecer extraño al principio, pero después de usarlo 
+                                un tiempo, te parecerá natural. La clave es recordar que 
+                                <strong> es JavaScript</strong>, no HTML, aunque se vea similar.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+
+    <!-- Navegación entre tutoriales -->
+    <nav style="position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: white; padding: 15px 30px; border-radius: 50px; box-shadow: 0 10px 40px rgba(0,0,0,0.2); display: flex; gap: 15px; z-index: 1000;">
+        <a href="../index.html" style="text-decoration: none; padding: 10px 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 25px; font-weight: 600; transition: all 0.3s; display: inline-block;">
+            🏠 Volver al Índice
+        </a>
+        <a href="../01-componentes-basicos/index.html" style="text-decoration: none; padding: 10px 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 25px; font-weight: 600; transition: all 0.3s; display: inline-block;">
+            Siguiente: Componentes Básicos →
+        </a>
+    </nav>
+</body>
+</html>

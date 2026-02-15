@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>04 - Manejo de Eventos</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 900px;
+            margin: 50px auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #61dafb;
+            border-bottom: 3px solid #61dafb;
+            padding-bottom: 10px;
+        }
+        .seccion {
+            background-color: #f9f9f9;
+            padding: 25px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        button {
+            background-color: #61dafb;
+            color: #000;
+            border: none;
+            padding: 12px 24px;
+            margin: 5px;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        button:hover {
+            background-color: #4fa8c5;
+            transform: translateY(-2px);
+        }
+        .caja-interactiva {
+            width: 300px;
+            height: 200px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            margin: 20px auto;
+            cursor: pointer;
+            transition: all 0.3s;
+            user-select: none;
+        }
+        .caja-interactiva:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+        }
+        input, textarea {
+            padding: 10px;
+            font-size: 16px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            margin: 10px 0;
+            width: 100%;
+            box-sizing: border-box;
+            font-family: inherit;
+        }
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #61dafb;
+        }
+        .log {
+            background-color: #2d2d2d;
+            color: #00ff00;
+            padding: 15px;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            max-height: 200px;
+            overflow-y: auto;
+            margin: 10px 0;
+        }
+        .log-item {
+            margin: 5px 0;
+            padding: 5px;
+            border-bottom: 1px solid #444;
+        }
+        .coordenadas {
+            background-color: #fff;
+            padding: 15px;
+            border-radius: 6px;
+            border: 2px solid #61dafb;
+            display: inline-block;
+            margin: 10px 0;
+        }
+        .btn-ver-codigo {
+            background-color: #667eea;
+            color: white;
+            padding: 8px 16px;
+            font-size: 14px;
+            margin-top: 10px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .btn-ver-codigo:hover {
+            background-color: #5568d3;
+        }
+        .codigo-colapsable {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+        }
+        .codigo-colapsable.mostrar {
+            max-height: 2000px;
+            transition: max-height 0.5s ease-in;
+        }
+        .codigo {
+            background-color: #2d2d2d;
+            color: #00ff00;
+            padding: 15px;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            overflow-x: auto;
+            margin: 10px 0;
+            white-space: pre-wrap;
+        }
+        .contenedor-boton-codigo {
+            margin-top: 20px;
+            margin-bottom: 10px;
+            padding-top: 15px;
+            border-top: 1px dashed #ddd;
+        }
+        .contenedor-boton-codigo .codigo {
+            background-color: #2d2d2d !important;
+            color: #00ff00 !important;
+            padding: 15px !important;
+            margin: 10px 0 !important;
+            border-radius: 6px !important;
+            font-family: 'Courier New', monospace !important;
+            font-size: 14px !important;
+            line-height: 1.5 !important;
+            overflow-x: auto !important;
+            white-space: pre-wrap !important;
+            word-wrap: break-word !important;
+            border: none !important;
+            box-shadow: none !important;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        // ============================================
+        // COMPONENTE PARA MOSTRAR CÓDIGO
+        // ============================================
+        
+        function MostrarCodigo({ codigo, titulo = "Ver código fuente" }) {
+            const [mostrar, setMostrar] = React.useState(false);
+            
+            return (
+                <div className="contenedor-boton-codigo">
+                    <button 
+                        className="btn-ver-codigo"
+                        onClick={() => setMostrar(!mostrar)}
+                    >
+                        {mostrar ? '📕 Ocultar código' : '📖 ' + titulo}
+                    </button>
+                    <div className={`codigo-colapsable ${mostrar ? 'mostrar' : ''}`}>
+                        <div className="codigo" style={{marginTop: '10px'}}>
+                            {codigo}
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // ============================================
+        // MANEJO DE EVENTOS EN REACT
+        // ============================================
+        
+        /**
+         * Los eventos en React son similares a los eventos del DOM
+         * pero con algunas diferencias:
+         * - Se escriben en camelCase (onClick, onChange, onSubmit)
+         * - Pasamos funciones, no strings
+         * - Debemos prevenir el comportamiento por defecto explícitamente
+         */
+
+        /**
+         * Ejemplo 1: Eventos de Click
+         */
+        function EventosClick() {
+            const [clicks, setClicks] = React.useState(0);
+            const [mensaje, setMensaje] = React.useState("");
+
+            // Manejador de evento simple
+            const manejarClick = () => {
+                setClicks(clicks + 1);
+                setMensaje("¡Botón clickeado!");
+            };
+
+            // Manejador con parámetros
+            const manejarClickConParametro = (nombreBoton) => {
+                setMensaje(`Clickeaste el botón: ${nombreBoton}`);
+            };
+
+            // Manejador con objeto evento
+            const manejarClickConEvento = (e) => {
+                // El objeto evento (e) contiene información sobre el evento
+                console.log("Tipo de evento:", e.type);
+                console.log("Elemento target:", e.target);
+                setMensaje(`Evento tipo: ${e.type}`);
+            };
+
+            return (
+                <div className="seccion">
+                    <h2>🖱️ Eventos de Click</h2>
+                    
+                    {/* Forma más común: función inline con arrow function */}
+                    <button onClick={() => alert("¡Hola desde React!")}>
+                        Click Simple
+                    </button>
+
+                    {/* Llamar a una función manejadora */}
+                    <button onClick={manejarClick}>
+                        Click con Handler
+                    </button>
+
+                    {/* Pasar parámetros a la función */}
+                    <button onClick={() => manejarClickConParametro("Especial")}>
+                        Click con Parámetro
+                    </button>
+
+                    {/* Acceder al objeto evento */}
+                    <button onClick={manejarClickConEvento}>
+                        Click con Evento
+                    </button>
+
+                    <div style={{
+                        marginTop: '20px',
+                        padding: '15px',
+                        backgroundColor: '#fff',
+                        borderRadius: '6px'
+                    }}>
+                        <p><strong>Clicks totales:</strong> {clicks}</p>
+                        <p><strong>Último mensaje:</strong> {mensaje || "Ninguno"}</p>
+                    </div>
+
+                    <MostrarCodigo 
+                        titulo="Ver código de eventos click"
+                        codigo={`function EventosClick() {
+    const [clicks, setClicks] = React.useState(0);
+    const [mensaje, setMensaje] = React.useState("");
+
+    // Manejador de evento simple
+    const manejarClick = () => {
+        setClicks(clicks + 1);
+        setMensaje("¡Botón clickeado!");
+    };
+
+    // Manejador con parámetros
+    const manejarClickConParametro = (nombreBoton) => {
+        setMensaje(\`Clickeaste el botón: \${nombreBoton}\`);
+    };
+
+    return (
+        <div>
+            {/* Función inline con arrow function */}
+            <button onClick={() => alert("¡Hola!")}>
+                Click Simple
+            </button>
+
+            {/* Llamar a función manejadora */}
+            <button onClick={manejarClick}>
+                Click con Handler
+            </button>
+
+            {/* Pasar parámetros */}
+            <button onClick={() => manejarClickConParametro("Especial")}>
+                Click con Parámetro
+            </button>
+
+            <p>Clicks totales: {clicks}</p>
+            <p>Último mensaje: {mensaje}</p>
+        </div>
+    );
+}`}
+                    />
+                </div>
+            );
+        }
+
+        /**
+         * Ejemplo 2: Eventos de Mouse
+         */
+        function EventosMouse() {
+            const [posicion, setPosicion] = React.useState({ x: 0, y: 0 });
+            const [eventos, setEventos] = React.useState([]);
+
+            const registrarEvento = (nombreEvento) => {
+                const nuevoEvento = `${nombreEvento} - ${new Date().toLocaleTimeString()}`;
+                setEventos([nuevoEvento, ...eventos].slice(0, 5)); // Mantener solo los últimos 5
+            };
+
+            return (
+                <div className="seccion">
+                    <h2>🖱️ Eventos de Mouse</h2>
+                    
+                    <div 
+                        className="caja-interactiva"
+                        onClick={() => registrarEvento("Click")}
+                        onDoubleClick={() => registrarEvento("Doble Click")}
+                        onMouseEnter={() => registrarEvento("Mouse Entró")}
+                        onMouseLeave={() => registrarEvento("Mouse Salió")}
+                        onMouseMove={(e) => {
+                            // getBoundingClientRect nos da la posición del elemento
+                            const rect = e.currentTarget.getBoundingClientRect();
+                            setPosicion({
+                                x: Math.round(e.clientX - rect.left),
+                                y: Math.round(e.clientY - rect.top)
+                            });
+                        }}
+                    >
+                        Interactúa conmigo
+                    </div>
+
+                    <div className="coordenadas">
+                        <strong>Posición del mouse:</strong> X: {posicion.x}px, Y: {posicion.y}px
+                    </div>
+
+                    <div className="log">
+                        <strong>Log de eventos:</strong>
+                        {eventos.map((evento, index) => (
+                            <div key={index} className="log-item">
+                                → {evento}
+                            </div>
+                        ))}
+                        {eventos.length === 0 && <div>Esperando eventos...</div>}
+                    </div>
+
+                    <MostrarCodigo 
+                        titulo="Ver código de eventos de mouse"
+                        codigo={`function EventosMouse() {
+    const [posicion, setPosicion] = React.useState({ x: 0, y: 0 });
+    const [eventos, setEventos] = React.useState([]);
+
+    const registrarEvento = (nombreEvento) => {
+        const nuevoEvento = \`\${nombreEvento} - \${new Date().toLocaleTimeString()}\`;
+        setEventos([nuevoEvento, ...eventos].slice(0, 5));
+    };
+
+    return (
+        <div 
+            className="caja-interactiva"
+            onClick={() => registrarEvento("Click")}
+            onDoubleClick={() => registrarEvento("Doble Click")}
+            onMouseEnter={() => registrarEvento("Mouse Entró")}
+            onMouseLeave={() => registrarEvento("Mouse Salió")}
+            onMouseMove={(e) => {
+                const rect = e.currentTarget.getBoundingClientRect();
+                setPosicion({
+                    x: Math.round(e.clientX - rect.left),
+                    y: Math.round(e.clientY - rect.top)
+                });
+            }}
+        >
+            Interactúa conmigo
+        </div>
+    );
+}
+
+// Eventos de mouse disponibles:
+// onClick, onDoubleClick, onContextMenu
+// onMouseEnter, onMouseLeave, onMouseMove
+// onMouseDown, onMouseUp`}
+                    />
+                </div>
+            );
+        }
+
+        /**
+         * Ejemplo 3: Eventos de Formulario
+         */
+        function EventosFormulario() {
+            const [formData, setFormData] = React.useState({
+                nombre: "",
+                email: "",
+                mensaje: ""
+            });
+            const [enviado, setEnviado] = React.useState(false);
+
+            // Manejador genérico para inputs
+            const manejarCambio = (e) => {
+                const { name, value } = e.target;
+                setFormData({
+                    ...formData,
+                    [name]: value
+                });
+            };
+
+            // Manejador de envío de formulario
+            const manejarEnvio = (e) => {
+                e.preventDefault(); // Prevenir recarga de página
+                console.log("Datos del formulario:", formData);
+                setEnviado(true);
+                
+                // Resetear después de 3 segundos
+                setTimeout(() => {
+                    setEnviado(false);
+                    setFormData({ nombre: "", email: "", mensaje: "" });
+                }, 3000);
+            };
+
+            return (
+                <div className="seccion">
+                    <h2>📝 Eventos de Formulario</h2>
+                    
+                    <form onSubmit={manejarEnvio}>
+                        <input
+                            type="text"
+                            name="nombre"
+                            placeholder="Nombre"
+                            value={formData.nombre}
+                            onChange={manejarCambio}
+                            required
+                        />
+
+                        <input
+                            type="email"
+                            name="email"
+                            placeholder="Email"
+                            value={formData.email}
+                            onChange={manejarCambio}
+                            required
+                        />
+
+                        <textarea
+                            name="mensaje"
+                            placeholder="Mensaje"
+                            value={formData.mensaje}
+                            onChange={manejarCambio}
+                            rows="4"
+                            required
+                        />
+
+                        <button type="submit">
+                            📤 Enviar Formulario
+                        </button>
+                    </form>
+
+                    {enviado && (
+                        <div style={{
+                            marginTop: '20px',
+                            padding: '15px',
+                            backgroundColor: '#d4edda',
+                            color: '#155724',
+                            borderRadius: '6px',
+                            border: '1px solid #c3e6cb'
+                        }}>
+                            ✅ ¡Formulario enviado exitosamente!
+                        </div>
+                    )}
+
+                    <MostrarCodigo 
+                        titulo="Ver código de eventos de formulario"
+                        codigo={`function EventosFormulario() {
+    const [formData, setFormData] = React.useState({
+        nombre: "",
+        email: "",
+        mensaje: ""
+    });
+    const [enviado, setEnviado] = React.useState(false);
+
+    // Manejador genérico para inputs
+    const manejarCambio = (e) => {
+        const { name, value } = e.target;
+        setFormData({
+            ...formData,
+            [name]: value
+        });
+    };
+
+    // Manejador de envío de formulario
+    const manejarEnvio = (e) => {
+        e.preventDefault(); // ¡IMPORTANTE! Prevenir recarga
+        console.log("Datos del formulario:", formData);
+        setEnviado(true);
+    };
+
+    return (
+        <form onSubmit={manejarEnvio}>
+            <input
+                type="text"
+                name="nombre"
+                placeholder="Nombre"
+                value={formData.nombre}
+                onChange={manejarCambio}
+                required
+            />
+
+            <input
+                type="email"
+                name="email"
+                placeholder="Email"
+                value={formData.email}
+                onChange={manejarCambio}
+                required
+            />
+
+            <textarea
+                name="mensaje"
+                value={formData.mensaje}
+                onChange={manejarCambio}
+                rows="4"
+            />
+
+            <button type="submit">
+                📤 Enviar Formulario
+            </button>
+        </form>
+    );
+}
+
+// Eventos de formulario:
+// onSubmit, onChange, onFocus, onBlur, onInput`}
+                    />
+                </div>
+            );
+        }
+
+        /**
+         * Ejemplo 4: Eventos de Teclado
+         */
+        function EventosTeclado() {
+            const [tecla, setTecla] = React.useState("");
+            const [texto, setTexto] = React.useState("");
+
+            const manejarKeyDown = (e) => {
+                setTecla(`Presionaste: ${e.key} (Código: ${e.keyCode})`);
+                
+                // Detectar combinaciones de teclas
+                if (e.ctrlKey && e.key === 's') {
+                    e.preventDefault(); // Prevenir guardar página
+                    alert("¡Ctrl+S detectado! (guardado simulado)");
+                }
+            };
+
+            return (
+                <div className="seccion">
+                    <h2>⌨️ Eventos de Teclado</h2>
+                    
+                    <input
+                        type="text"
+                        placeholder="Escribe aquí y presiona teclas..."
+                        value={texto}
+                        onChange={(e) => setTexto(e.target.value)}
+                        onKeyDown={manejarKeyDown}
+                        onKeyPress={(e) => {
+                            console.log("Key Press:", e.key);
+                        }}
+                    />
+
+                    <div style={{
+                        marginTop: '15px',
+                        padding: '15px',
+                        backgroundColor: '#fff',
+                        borderRadius: '6px'
+                    }}>
+                        <p><strong>Última tecla:</strong> {tecla || "Ninguna"}</p>
+                        <p><strong>Texto actual:</strong> {texto || "Vacío"}</p>
+                        <p style={{fontSize: '14px', color: '#666'}}>
+                            💡 Intenta presionar Ctrl+S
+                        </p>
+                    </div>
+
+                    <MostrarCodigo 
+                        titulo="Ver código de eventos de teclado"
+                        codigo={`function EventosTeclado() {
+    const [tecla, setTecla] = React.useState("");
+    const [texto, setTexto] = React.useState("");
+
+    const manejarKeyDown = (e) => {
+        setTecla(\`Presionaste: \${e.key} (Código: \${e.keyCode})\`);
+        
+        // Detectar combinaciones de teclas
+        if (e.ctrlKey && e.key === 's') {
+            e.preventDefault(); // Prevenir guardar página
+            alert("¡Ctrl+S detectado!");
+        }
+        
+        // Detectar otras teclas especiales
+        if (e.key === 'Enter') {
+            console.log("Enter presionado");
+        }
+        if (e.key === 'Escape') {
+            console.log("Escape presionado");
+        }
+    };
+
+    return (
+        <div>
+            <input
+                type="text"
+                value={texto}
+                onChange={(e) => setTexto(e.target.value)}
+                onKeyDown={manejarKeyDown}
+                onKeyPress={(e) => console.log("Key Press:", e.key)}
+                onKeyUp={(e) => console.log("Key Up:", e.key)}
+            />
+            
+            <p>Última tecla: {tecla}</p>
+            <p>Texto actual: {texto}</p>
+        </div>
+    );
+}
+
+// Eventos de teclado:
+// onKeyDown, onKeyPress (deprecated), onKeyUp
+// e.key, e.keyCode, e.ctrlKey, e.shiftKey, e.altKey`}
+                    />
+                </div>
+            );
+        }
+
+        /**
+         * Componente principal
+         */
+        function App() {
+            return (
+                <div className="container">
+                    <h1>Manejo de Eventos en React</h1>
+                    
+                    <EventosClick />
+                    <EventosMouse />
+                    <EventosFormulario />
+                    <EventosTeclado />
+
+                    <div style={{
+                        backgroundColor: '#f0f0f0',
+                        padding: '20px',
+                        borderRadius: '8px',
+                        marginTop: '20px'
+                    }}>
+                        <h2>💡 Puntos Clave sobre Eventos</h2>
+                        <ul>
+                            <li><strong>CamelCase:</strong> onClick, onChange, onSubmit (no onclick)</li>
+                            <li><strong>Funciones:</strong> Pasamos funciones, no strings</li>
+                            <li><strong>Objeto Evento:</strong> React usa SyntheticEvent (sintético)</li>
+                            <li><strong>preventDefault:</strong> Debemos llamarlo explícitamente</li>
+                            <li><strong>This binding:</strong> No es necesario con arrow functions</li>
+                        </ul>
+                    </div>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+
+    <!-- Navegación entre tutoriales -->
+    <nav style="position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: white; padding: 15px 30px; border-radius: 50px; box-shadow: 0 10px 40px rgba(0,0,0,0.2); display: flex; gap: 15px; z-index: 1000;">
+        <a href="../03-state-useState/index.html" style="text-decoration: none; padding: 10px 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 25px; font-weight: 600; transition: all 0.3s; display: inline-block;">
+            ← State
+        </a>
+        <a href="../index.html" style="text-decoration: none; padding: 10px 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 25px; font-weight: 600; transition: all 0.3s; display: inline-block;">
+            🏠 Índice
+        </a>
+        <a href="../05-listas-y-keys/index.html" style="text-decoration: none; padding: 10px 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 25px; font-weight: 600; transition: all 0.3s; display: inline-block;">
+            Listas →
+        </a>
+    </nav>
+</body>
+</html>

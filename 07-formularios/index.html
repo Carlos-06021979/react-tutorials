@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>07 - Formularios en React</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 900px;
+            margin: 50px auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #61dafb;
+            border-bottom: 3px solid #61dafb;
+            padding-bottom: 10px;
+        }
+        .seccion {
+            background-color: #f9f9f9;
+            padding: 25px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        form {
+            background-color: white;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #333;
+        }
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            font-size: 16px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-family: inherit;
+            transition: border-color 0.3s;
+        }
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #61dafb;
+        }
+        input.error {
+            border-color: #ff6b6b;
+        }
+        .mensaje-error {
+            color: #ff6b6b;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+        button {
+            background-color: #61dafb;
+            color: #000;
+            border: none;
+            padding: 12px 30px;
+            margin: 5px 5px 5px 0;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        button:hover {
+            background-color: #4fa8c5;
+            transform: translateY(-2px);
+        }
+        button:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .btn-secundario {
+            background-color: #6c757d;
+            color: white;
+        }
+        .btn-secundario:hover {
+            background-color: #5a6268;
+        }
+        .resultado {
+            background-color: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 10px 0;
+        }
+        .checkbox-group input[type="checkbox"],
+        .checkbox-group input[type="radio"] {
+            width: auto;
+            margin: 0;
+        }
+        .datos-formulario {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 10px;
+        }
+        .datos-formulario pre {
+            margin: 0;
+            white-space: pre-wrap;
+        }
+        .btn-ver-codigo {
+            background-color: #667eea;
+            color: white;
+            padding: 8px 16px;
+            font-size: 14px;
+            margin-top: 10px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .btn-ver-codigo:hover {
+            background-color: #5568d3;
+        }
+        .codigo-colapsable {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+        }
+        .codigo-colapsable.mostrar {
+            max-height: 2000px;
+            transition: max-height 0.5s ease-in;
+        }
+        .codigo {
+            background-color: #2d2d2d;
+            color: #00ff00;
+            padding: 15px;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            overflow-x: auto;
+            margin: 10px 0;
+            white-space: pre-wrap;
+        }
+        .contenedor-boton-codigo {
+            margin-top: 20px;
+            margin-bottom: 10px;
+            padding-top: 15px;
+            border-top: 1px dashed #ddd;
+        }
+        .contenedor-boton-codigo .codigo {
+            background-color: #2d2d2d !important;
+            color: #00ff00 !important;
+            padding: 15px !important;
+            margin: 10px 0 !important;
+            border-radius: 6px !important;
+            font-family: 'Courier New', monospace !important;
+            font-size: 14px !important;
+            line-height: 1.5 !important;
+            overflow-x: auto !important;
+            white-space: pre-wrap !important;
+            word-wrap: break-word !important;
+            border: none !important;
+            box-shadow: none !important;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        // ============================================
+        // COMPONENTE PARA MOSTRAR CÓDIGO
+        // ============================================
+        
+        function MostrarCodigo({ codigo, titulo = "Ver código fuente" }) {
+            const [mostrar, setMostrar] = React.useState(false);
+            
+            return (
+                <div className="contenedor-boton-codigo">
+                    <button 
+                        className="btn-ver-codigo"
+                        onClick={() => setMostrar(!mostrar)}
+                    >
+                        {mostrar ? '📕 Ocultar código' : '📖 ' + titulo}
+                    </button>
+                    <div className={`codigo-colapsable ${mostrar ? 'mostrar' : ''}`}>
+                        <div className="codigo" style={{marginTop: '10px'}}>
+                            {codigo}
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // ============================================
+        // FORMULARIOS EN REACT
+        // ============================================
+        
+        /**
+         * En React, los formularios pueden ser:
+         * - Controlados: El estado de React controla el valor del input
+         * - No controlados: El DOM controla el valor (menos común)
+         * 
+         * Los componentes controlados son la forma recomendada
+         */
+
+        /**
+         * Ejemplo 1: Formulario Simple Controlado
+         */
+        function FormularioSimple() {
+            const [nombre, setNombre] = React.useState("");
+            const [email, setEmail] = React.useState("");
+            const [enviado, setEnviado] = React.useState(false);
+
+            const manejarEnvio = (e) => {
+                e.preventDefault(); // Prevenir recarga de página
+                console.log("Formulario enviado:", { nombre, email });
+                setEnviado(true);
+                
+                // Limpiar formulario después de 2 segundos
+                setTimeout(() => {
+                    setEnviado(false);
+                    setNombre("");
+                    setEmail("");
+                }, 2000);
+            };
+
+            return (
+                <div className="seccion">
+                    <h2>📝 Formulario Simple Controlado</h2>
+                    
+                    <form onSubmit={manejarEnvio}>
+                        <div className="form-group">
+                            <label htmlFor="nombre">Nombre:</label>
+                            <input
+                                id="nombre"
+                                type="text"
+                                value={nombre}
+                                onChange={(e) => setNombre(e.target.value)}
+                                placeholder="Ingresa tu nombre"
+                                required
+                            />
+                        </div>
+
+                        <div className="form-group">
+                            <label htmlFor="email">Email:</label>
+                            <input
+                                id="email"
+                                type="email"
+                                value={email}
+                                onChange={(e) => setEmail(e.target.value)}
+                                placeholder="tu@email.com"
+                                required
+                            />
+                        </div>
+
+                        <button type="submit">Enviar</button>
+                    </form>
+
+                    {enviado && (
+                        <div className="resultado">
+                            ✅ ¡Formulario enviado exitosamente!
+                        </div>
+                    )}
+
+                    <MostrarCodigo 
+                        titulo="Ver código del formulario controlado"
+                        codigo={`function FormularioSimple() {
+    const [nombre, setNombre] = React.useState("");
+    const [email, setEmail] = React.useState("");
+    const [enviado, setEnviado] = React.useState(false);
+
+    const manejarEnvio = (e) => {
+        e.preventDefault(); // Prevenir recarga de página
+        console.log("Formulario enviado:", { nombre, email });
+        setEnviado(true);
+    };
+
+    return (
+        <form onSubmit={manejarEnvio}>
+            <input
+                type="text"
+                value={nombre}
+                onChange={(e) => setNombre(e.target.value)}
+                placeholder="Ingresa tu nombre"
+                required
+            />
+
+            <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="tu@email.com"
+                required
+            />
+
+            <button type="submit">Enviar</button>
+        </form>
+    );
+}`}
+                    />
+                </div>
+            );
+        }
+
+        /**
+         * Ejemplo 2: Formulario con Validación
+         */
+        function FormularioConValidacion() {
+            const [formData, setFormData] = React.useState({
+                usuario: "",
+                password: "",
+                confirmPassword: ""
+            });
+            const [errores, setErrores] = React.useState({});
+
+            const validarFormulario = () => {
+                const nuevosErrores = {};
+
+                // Validar usuario
+                if (formData.usuario.length < 3) {
+                    nuevosErrores.usuario = "El usuario debe tener al menos 3 caracteres";
+                }
+
+                // Validar contraseña
+                if (formData.password.length < 6) {
+                    nuevosErrores.password = "La contraseña debe tener al menos 6 caracteres";
+                }
+
+                // Validar confirmación
+                if (formData.password !== formData.confirmPassword) {
+                    nuevosErrores.confirmPassword = "Las contraseñas no coinciden";
+                }
+
+                return nuevosErrores;
+            };
+
+            const manejarCambio = (e) => {
+                const { name, value } = e.target;
+                setFormData({
+                    ...formData,
+                    [name]: value
+                });
+                // Limpiar error del campo al escribir
+                if (errores[name]) {
+                    setErrores({
+                        ...errores,
+                        [name]: undefined
+                    });
+                }
+            };
+
+            const manejarEnvio = (e) => {
+                e.preventDefault();
+                const nuevosErrores = validarFormulario();
+                
+                if (Object.keys(nuevosErrores).length === 0) {
+                    alert("✅ ¡Registro exitoso!");
+                    setFormData({ usuario: "", password: "", confirmPassword: "" });
+                } else {
+                    setErrores(nuevosErrores);
+                }
+            };
+
+            return (
+                <div className="seccion">
+                    <h2>✅ Formulario con Validación</h2>
+                    
+                    <form onSubmit={manejarEnvio}>
+                        <div className="form-group">
+                            <label htmlFor="usuario">Usuario:</label>
+                            <input
+                                id="usuario"
+                                name="usuario"
+                                type="text"
+                                value={formData.usuario}
+                                onChange={manejarCambio}
+                                className={errores.usuario ? "error" : ""}
+                                placeholder="Nombre de usuario"
+                            />
+                            {errores.usuario && (
+                                <div className="mensaje-error">⚠️ {errores.usuario}</div>
+                            )}
+                        </div>
+
+                        <div className="form-group">
+                            <label htmlFor="password">Contraseña:</label>
+                            <input
+                                id="password"
+                                name="password"
+                                type="password"
+                                value={formData.password}
+                                onChange={manejarCambio}
+                                className={errores.password ? "error" : ""}
+                                placeholder="Mínimo 6 caracteres"
+                            />
+                            {errores.password && (
+                                <div className="mensaje-error">⚠️ {errores.password}</div>
+                            )}
+                        </div>
+
+                        <div className="form-group">
+                            <label htmlFor="confirmPassword">Confirmar Contraseña:</label>
+                            <input
+                                id="confirmPassword"
+                                name="confirmPassword"
+                                type="password"
+                                value={formData.confirmPassword}
+                                onChange={manejarCambio}
+                                className={errores.confirmPassword ? "error" : ""}
+                                placeholder="Repite tu contraseña"
+                            />
+                            {errores.confirmPassword && (
+                                <div className="mensaje-error">⚠️ {errores.confirmPassword}</div>
+                            )}
+                        </div>
+
+                        <button type="submit">Registrarse</button>
+                    </form>
+
+                    <MostrarCodigo 
+                        titulo="Ver código de validación"
+                        codigo={`function FormularioConValidacion() {
+    const [formData, setFormData] = React.useState({
+        usuario: "",
+        password: "",
+        confirmPassword: ""
+    });
+    const [errores, setErrores] = React.useState({});
+
+    const validarFormulario = () => {
+        const nuevosErrores = {};
+
+        // Validar usuario
+        if (formData.usuario.length < 3) {
+            nuevosErrores.usuario = "El usuario debe tener al menos 3 caracteres";
+        }
+
+        // Validar contraseña
+        if (formData.password.length < 6) {
+            nuevosErrores.password = "La contraseña debe tener al menos 6 caracteres";
+        }
+
+        // Validar confirmación
+        if (formData.password !== formData.confirmPassword) {
+            nuevosErrores.confirmPassword = "Las contraseñas no coinciden";
+        }
+
+        return nuevosErrores;
+    };
+
+    const manejarCambio = (e) => {
+        const { name, value } = e.target;
+        setFormData({
+            ...formData,
+            [name]: value
+        });
+        // Limpiar error del campo al escribir
+        if (errores[name]) {
+            setErrores({ ...errores, [name]: undefined });
+        }
+    };
+
+    const manejarEnvio = (e) => {
+        e.preventDefault();
+        const nuevosErrores = validarFormulario();
+        
+        if (Object.keys(nuevosErrores).length === 0) {
+            alert("✅ ¡Registro exitoso!");
+            setFormData({ usuario: "", password: "", confirmPassword: "" });
+        } else {
+            setErrores(nuevosErrores);
+        }
+    };
+
+    return (
+        <form onSubmit={manejarEnvio}>
+            <input
+                name="usuario"
+                value={formData.usuario}
+                onChange={manejarCambio}
+                className={errores.usuario ? "error" : ""}
+            />
+            {errores.usuario && (
+                <div className="mensaje-error">⚠️ {errores.usuario}</div>
+            )}
+            {/* ...más campos */}
+        </form>
+    );
+}`}
+                    />
+                </div>
+            );
+        }
+
+        /**
+         * Ejemplo 3: Formulario Completo con Múltiples Tipos de Input
+         */
+        function FormularioCompleto() {
+            const [datos, setDatos] = React.useState({
+                nombre: "",
+                email: "",
+                edad: "",
+                pais: "",
+                biografia: "",
+                genero: "",
+                intereses: [],
+                aceptaTerminos: false
+            });
+            const [mostrarDatos, setMostrarDatos] = React.useState(false);
+
+            const manejarCambio = (e) => {
+                const { name, value, type, checked } = e.target;
+                
+                if (type === "checkbox") {
+                    if (name === "aceptaTerminos") {
+                        setDatos({ ...datos, [name]: checked });
+                    } else {
+                        // Checkboxes múltiples (intereses)
+                        const nuevosIntereses = checked
+                            ? [...datos.intereses, value]
+                            : datos.intereses.filter(i => i !== value);
+                        setDatos({ ...datos, intereses: nuevosIntereses });
+                    }
+                } else {
+                    setDatos({ ...datos, [name]: value });
+                }
+            };
+
+            const manejarEnvio = (e) => {
+                e.preventDefault();
+                setMostrarDatos(true);
+            };
+
+            const limpiarFormulario = () => {
+                setDatos({
+                    nombre: "",
+                    email: "",
+                    edad: "",
+                    pais: "",
+                    biografia: "",
+                    genero: "",
+                    intereses: [],
+                    aceptaTerminos: false
+                });
+                setMostrarDatos(false);
+            };
+
+            return (
+                <div className="seccion">
+                    <h2>📋 Formulario Completo</h2>
+                    
+                    <form onSubmit={manejarEnvio}>
+                        {/* Input de texto */}
+                        <div className="form-group">
+                            <label htmlFor="nombre">Nombre completo:</label>
+                            <input
+                                id="nombre"
+                                name="nombre"
+                                type="text"
+                                value={datos.nombre}
+                                onChange={manejarCambio}
+                                required
+                            />
+                        </div>
+
+                        {/* Input de email */}
+                        <div className="form-group">
+                            <label htmlFor="email">Email:</label>
+                            <input
+                                id="email"
+                                name="email"
+                                type="email"
+                                value={datos.email}
+                                onChange={manejarCambio}
+                                required
+                            />
+                        </div>
+
+                        {/* Input de número */}
+                        <div className="form-group">
+                            <label htmlFor="edad">Edad:</label>
+                            <input
+                                id="edad"
+                                name="edad"
+                                type="number"
+                                value={datos.edad}
+                                onChange={manejarCambio}
+                                min="18"
+                                max="100"
+                                required
+                            />
+                        </div>
+
+                        {/* Select (dropdown) */}
+                        <div className="form-group">
+                            <label htmlFor="pais">País:</label>
+                            <select
+                                id="pais"
+                                name="pais"
+                                value={datos.pais}
+                                onChange={manejarCambio}
+                                required
+                            >
+                                <option value="">Selecciona un país</option>
+                                <option value="es">España</option>
+                                <option value="mx">México</option>
+                                <option value="ar">Argentina</option>
+                                <option value="co">Colombia</option>
+                                <option value="cl">Chile</option>
+                            </select>
+                        </div>
+
+                        {/* Textarea */}
+                        <div className="form-group">
+                            <label htmlFor="biografia">Biografía:</label>
+                            <textarea
+                                id="biografia"
+                                name="biografia"
+                                value={datos.biografia}
+                                onChange={manejarCambio}
+                                rows="4"
+                                placeholder="Cuéntanos sobre ti..."
+                            />
+                        </div>
+
+                        {/* Radio buttons */}
+                        <div className="form-group">
+                            <label>Género:</label>
+                            <div className="checkbox-group">
+                                <input
+                                    type="radio"
+                                    id="masculino"
+                                    name="genero"
+                                    value="masculino"
+                                    checked={datos.genero === "masculino"}
+                                    onChange={manejarCambio}
+                                />
+                                <label htmlFor="masculino" style={{fontWeight: 'normal'}}>
+                                    Masculino
+                                </label>
+                            </div>
+                            <div className="checkbox-group">
+                                <input
+                                    type="radio"
+                                    id="femenino"
+                                    name="genero"
+                                    value="femenino"
+                                    checked={datos.genero === "femenino"}
+                                    onChange={manejarCambio}
+                                />
+                                <label htmlFor="femenino" style={{fontWeight: 'normal'}}>
+                                    Femenino
+                                </label>
+                            </div>
+                            <div className="checkbox-group">
+                                <input
+                                    type="radio"
+                                    id="otro"
+                                    name="genero"
+                                    value="otro"
+                                    checked={datos.genero === "otro"}
+                                    onChange={manejarCambio}
+                                />
+                                <label htmlFor="otro" style={{fontWeight: 'normal'}}>
+                                    Otro
+                                </label>
+                            </div>
+                        </div>
+
+                        {/* Checkboxes múltiples */}
+                        <div className="form-group">
+                            <label>Intereses:</label>
+                            {["Programación", "Diseño", "Marketing", "Datos"].map(interes => (
+                                <div key={interes} className="checkbox-group">
+                                    <input
+                                        type="checkbox"
+                                        id={interes}
+                                        name="intereses"
+                                        value={interes}
+                                        checked={datos.intereses.includes(interes)}
+                                        onChange={manejarCambio}
+                                    />
+                                    <label htmlFor={interes} style={{fontWeight: 'normal'}}>
+                                        {interes}
+                                    </label>
+                                </div>
+                            ))}
+                        </div>
+
+                        {/* Checkbox simple */}
+                        <div className="checkbox-group" style={{marginBottom: '20px'}}>
+                            <input
+                                type="checkbox"
+                                id="aceptaTerminos"
+                                name="aceptaTerminos"
+                                checked={datos.aceptaTerminos}
+                                onChange={manejarCambio}
+                                required
+                            />
+                            <label htmlFor="aceptaTerminos" style={{fontWeight: 'normal'}}>
+                                Acepto los términos y condiciones
+                            </label>
+                        </div>
+
+                        <button type="submit" disabled={!datos.aceptaTerminos}>
+                            📤 Enviar Formulario
+                        </button>
+                        <button type="button" className="btn-secundario" onClick={limpiarFormulario}>
+                            🔄 Limpiar
+                        </button>
+                    </form>
+
+                    {mostrarDatos && (
+                        <div className="datos-formulario">
+                            <h3>📊 Datos del Formulario:</h3>
+                            <pre>{JSON.stringify(datos, null, 2)}</pre>
+                        </div>
+                    )}
+
+                    <MostrarCodigo 
+                        titulo="Ver código del formulario completo"
+                        codigo={`function FormularioCompleto() {
+    const [datos, setDatos] = React.useState({
+        nombre: "",
+        email: "",
+        edad: "",
+        pais: "",
+        biografia: "",
+        genero: "",
+        intereses: [],
+        aceptaTerminos: false
+    });
+
+    const manejarCambio = (e) => {
+        const { name, value, type, checked } = e.target;
+        
+        if (type === "checkbox") {
+            if (name === "aceptaTerminos") {
+                setDatos({ ...datos, [name]: checked });
+            } else {
+                // Checkboxes múltiples (intereses)
+                const nuevosIntereses = checked
+                    ? [...datos.intereses, value]
+                    : datos.intereses.filter(i => i !== value);
+                setDatos({ ...datos, intereses: nuevosIntereses });
+            }
+        } else {
+            setDatos({ ...datos, [name]: value });
+        }
+    };
+
+    const manejarEnvio = (e) => {
+        e.preventDefault();
+        console.log("Datos:", datos);
+    };
+
+    return (
+        <form onSubmit={manejarEnvio}>
+            {/* Text input */}
+            <input name="nombre" value={datos.nombre} 
+                   onChange={manejarCambio} />
+            
+            {/* Select dropdown */}
+            <select name="pais" value={datos.pais} 
+                    onChange={manejarCambio}>
+                <option value="">Selecciona</option>
+                <option value="es">España</option>
+            </select>
+            
+            {/* Radio buttons */}
+            <input type="radio" name="genero" value="masculino"
+                   checked={datos.genero === "masculino"}
+                   onChange={manejarCambio} />
+            
+            {/* Checkboxes */}
+            <input type="checkbox" name="intereses" 
+                   value="Programación"
+                   checked={datos.intereses.includes("Programación")}
+                   onChange={manejarCambio} />
+            
+            {/* Checkbox único */}
+            <input type="checkbox" name="aceptaTerminos"
+                   checked={datos.aceptaTerminos}
+                   onChange={manejarCambio} />
+            
+            <button type="submit">Enviar</button>
+        </form>
+    );
+}`}
+                    />
+                </div>
+            );
+        }
+
+        /**
+         * Ejemplo 4: useId() - Generar IDs únicos para accesibilidad
+         * useId() es un hook que genera IDs únicos y estables
+         */
+        function FormularioConUseId() {
+            const [nombre, setNombre] = React.useState("");
+            const [email, setEmail] = React.useState("");
+            const [mensaje, setMensaje] = React.useState("");
+            
+            // useId() genera un ID único para este componente
+            const nombreId = React.useId();
+            const emailId = React.useId();
+            const mensajeId = React.useId();
+            
+            // También podemos crear un ID base y derivar otros de él
+            const formId = React.useId();
+            const descripcionId = `${formId}-descripcion`;
+            const errorId = `${formId}-error`;
+
+            const [enviado, setEnviado] = React.useState(false);
+
+            const manejarEnvio = (e) => {
+                e.preventDefault();
+                console.log("Datos:", { nombre, email, mensaje });
+                setEnviado(true);
+                setTimeout(() => {
+                    setEnviado(false);
+                    setNombre("");
+                    setEmail("");
+                    setMensaje("");
+                }, 2000);
+            };
+
+            return (
+                <div className="seccion">
+                    <h2>🆔 Formulario con useId()</h2>
+                    
+                    <div className="advertencia" style={{marginBottom: '20px'}}>
+                        <strong>💡 ¿Por qué useId()?</strong>
+                        <ul style={{marginTop: '10px'}}>
+                            <li>Genera IDs únicos y estables para accesibilidad</li>
+                            <li>Evita conflictos cuando el componente se renderiza múltiples veces</li>
+                            <li>Compatible con Server-Side Rendering (SSR)</li>
+                            <li>Los IDs son consistentes entre servidor y cliente</li>
+                        </ul>
+                    </div>
+
+                    <form onSubmit={manejarEnvio} aria-labelledby={formId}>
+                        <h3 id={formId}>Formulario de Contacto</h3>
+                        
+                        <div className="form-group">
+                            {/* htmlFor y id deben coincidir para accesibilidad */}
+                            <label htmlFor={nombreId}>Nombre completo:</label>
+                            <input
+                                id={nombreId}
+                                type="text"
+                                value={nombre}
+                                onChange={(e) => setNombre(e.target.value)}
+                                placeholder="Ingresa tu nombre"
+                                required
+                                aria-describedby={nombre.length < 3 ? errorId : undefined}
+                            />
+                            {nombre.length > 0 && nombre.length < 3 && (
+                                <div id={errorId} className="mensaje-error">
+                                    ⚠️ El nombre debe tener al menos 3 caracteres
+                                </div>
+                            )}
+                        </div>
+
+                        <div className="form-group">
+                            <label htmlFor={emailId}>Email:</label>
+                            <input
+                                id={emailId}
+                                type="email"
+                                value={email}
+                                onChange={(e) => setEmail(e.target.value)}
+                                placeholder="tu@email.com"
+                                required
+                            />
+                        </div>
+
+                        <div className="form-group">
+                            <label htmlFor={mensajeId}>Mensaje:</label>
+                            <textarea
+                                id={mensajeId}
+                                value={mensaje}
+                                onChange={(e) => setMensaje(e.target.value)}
+                                placeholder="Escribe tu mensaje aquí..."
+                                rows="5"
+                                required
+                                aria-describedby={descripcionId}
+                            />
+                            <small id={descripcionId} style={{color: '#666', fontSize: '14px'}}>
+                                Mínimo 10 caracteres ({mensaje.length}/10)
+                            </small>
+                        </div>
+
+                        <button type="submit" disabled={mensaje.length < 10}>
+                            📤 Enviar Formulario
+                        </button>
+                    </form>
+
+                    {enviado && (
+                        <div style={{
+                            marginTop: '20px',
+                            padding: '15px',
+                            backgroundColor: '#d4edda',
+                            color: '#155724',
+                            borderRadius: '6px',
+                            border: '1px solid #c3e6cb'
+                        }}>
+                            ✅ ¡Formulario enviado exitosamente!
+                        </div>
+                    )}
+
+                    <MostrarCodigo 
+                        titulo="Ver código de useId()"
+                        codigo={`function FormularioConUseId() {
+    const [nombre, setNombre] = React.useState("");
+    const [email, setEmail] = React.useState("");
+    
+    // ✅ useId() genera IDs únicos para accesibilidad
+    const nombreId = React.useId();
+    const emailId = React.useId();
+    
+    // También podemos crear IDs derivados
+    const formId = React.useId();
+    const errorId = \`\${formId}-error\`;
+    const descripcionId = \`\${formId}-descripcion\`;
+
+    return (
+        <form aria-labelledby={formId}>
+            <h3 id={formId}>Formulario de Contacto</h3>
+            
+            {/* label e input conectados por ID único */}
+            <label htmlFor={nombreId}>Nombre:</label>
+            <input
+                id={nombreId}
+                type="text"
+                value={nombre}
+                onChange={(e) => setNombre(e.target.value)}
+                aria-describedby={errorId}
+            />
+            
+            {/* Mensaje de error con ID único */}
+            {nombre.length < 3 && (
+                <div id={errorId} className="error">
+                    ⚠️ Mínimo 3 caracteres
+                </div>
+            )}
+
+            <label htmlFor={emailId}>Email:</label>
+            <input
+                id={emailId}
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                aria-describedby={descripcionId}
+            />
+            
+            <small id={descripcionId}>
+                Ingresa un email válido
+            </small>
+        </form>
+    );
+}
+
+// ✅ Ventajas de useId():
+// - IDs únicos garantizados (incluso con múltiples instancias)
+// - Compatible con SSR (Server-Side Rendering)
+// - Mejora la accesibilidad (screen readers)
+// - Evita conflictos de IDs en el DOM
+
+// ⚠️ NO usar useId() para:
+// - Keys en listas (usar datos estables)
+// - Generar IDs dinámicos en cada render`}
+                    />
+                </div>
+            );
+        }
+
+        /**
+         * Componente principal
+         */
+        function App() {
+            return (
+                <div className="container">
+                    <h1>Formularios en React</h1>
+                    
+                    <FormularioSimple />
+                    <FormularioConValidacion />
+                    <FormularioCompleto />
+                    <FormularioConUseId />
+
+                    <div className="seccion">
+                        <h2>💡 Puntos Clave sobre Formularios</h2>
+                        <ul>
+                            <li>
+                                <strong>Inputs Controlados:</strong> El estado de React es la "fuente de verdad"
+                            </li>
+                            <li>
+                                <strong>value + onChange:</strong> Sincroniza el input con el estado
+                            </li>
+                            <li>
+                                <strong>e.preventDefault():</strong> Previene el comportamiento por defecto del formulario
+                            </li>
+                            <li>
+                                <strong>Validación:</strong> Puede ser en tiempo real (onChange) o al enviar (onSubmit)
+                            </li>
+                            <li>
+                                <strong>htmlFor:</strong> En JSX usamos htmlFor en lugar de for
+                            </li>
+                            <li>
+                                <strong>useId():</strong> Genera IDs únicos para mejorar accesibilidad
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+
+    <!-- Navegación entre tutoriales -->
+    <nav style="position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: white; padding: 15px 30px; border-radius: 50px; box-shadow: 0 10px 40px rgba(0,0,0,0.2); display: flex; gap: 15px; z-index: 1000;">
+        <a href="../06-renderizado-condicional/index.html" style="text-decoration: none; padding: 10px 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 25px; font-weight: 600; transition: all 0.3s; display: inline-block;">
+            ← Condicional
+        </a>
+        <a href="../index.html" style="text-decoration: none; padding: 10px 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 25px; font-weight: 600; transition: all 0.3s; display: inline-block;">
+            🏠 Índice
+        </a>
+        <a href="../08-useEffect/index.html" style="text-decoration: none; padding: 10px 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 25px; font-weight: 600; transition: all 0.3s; display: inline-block;">
+            useEffect →
+        </a>
+    </nav>
+</body>
+</html>

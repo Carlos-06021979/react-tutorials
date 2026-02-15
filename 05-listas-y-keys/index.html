@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>05 - Listas y Keys</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 1000px;
+            margin: 50px auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #61dafb;
+            border-bottom: 3px solid #61dafb;
+            padding-bottom: 10px;
+        }
+        .seccion {
+            background-color: #f9f9f9;
+            padding: 25px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        .lista-simple {
+            list-style: none;
+            padding: 0;
+        }
+        .lista-simple li {
+            background-color: white;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 6px;
+            border-left: 4px solid #61dafb;
+        }
+        .tarjeta-producto {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 15px 0;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            display: grid;
+            grid-template-columns: 1fr 2fr 1fr;
+            gap: 20px;
+            align-items: center;
+        }
+        .tarjeta-producto img {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+        .precio {
+            font-size: 24px;
+            font-weight: bold;
+            color: #667eea;
+            text-align: right;
+        }
+        .grid-usuarios {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+        .tarjeta-usuario {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+            transition: transform 0.3s;
+        }
+        .tarjeta-usuario:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+        }
+        button {
+            background-color: #61dafb;
+            color: #000;
+            border: none;
+            padding: 8px 16px;
+            margin: 5px;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        button:hover {
+            background-color: #4fa8c5;
+        }
+        .btn-eliminar {
+            background-color: #ff6b6b;
+        }
+        .btn-eliminar:hover {
+            background-color: #ff5252;
+        }
+        .filtros {
+            display: flex;
+            gap: 10px;
+            margin: 15px 0;
+            flex-wrap: wrap;
+        }
+        .filtro-activo {
+            background-color: #667eea !important;
+            color: white !important;
+        }
+        .btn-ver-codigo {
+            background-color: #667eea;
+            color: white;
+            padding: 8px 16px;
+            font-size: 14px;
+            margin-top: 10px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .btn-ver-codigo:hover {
+            background-color: #5568d3;
+        }
+        .codigo-colapsable {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+        }
+        .codigo-colapsable.mostrar {
+            max-height: 2000px;
+            transition: max-height 0.5s ease-in;
+        }
+        .codigo {
+            background-color: #2d2d2d;
+            color: #00ff00;
+            padding: 15px;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            overflow-x: auto;
+            margin: 10px 0;
+            white-space: pre-wrap;
+        }
+        .contenedor-boton-codigo {
+            margin-top: 20px;
+            margin-bottom: 10px;
+            padding-top: 15px;
+            border-top: 1px dashed #ddd;
+        }
+        .contenedor-boton-codigo .codigo {
+            background-color: #2d2d2d !important;
+            color: #00ff00 !important;
+            padding: 15px !important;
+            margin: 10px 0 !important;
+            border-radius: 6px !important;
+            font-family: 'Courier New', monospace !important;
+            font-size: 14px !important;
+            line-height: 1.5 !important;
+            overflow-x: auto !important;
+            white-space: pre-wrap !important;
+            word-wrap: break-word !important;
+            border: none !important;
+            box-shadow: none !important;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        // ============================================
+        // COMPONENTE PARA MOSTRAR CÓDIGO
+        // ============================================
+        
+        function MostrarCodigo({ codigo, titulo = "Ver código fuente" }) {
+            const [mostrar, setMostrar] = React.useState(false);
+            
+            return (
+                <div className="contenedor-boton-codigo">
+                    <button 
+                        className="btn-ver-codigo"
+                        onClick={() => setMostrar(!mostrar)}
+                    >
+                        {mostrar ? '📕 Ocultar código' : '📖 ' + titulo}
+                    </button>
+                    <div className={`codigo-colapsable ${mostrar ? 'mostrar' : ''}`}>
+                        <div className="codigo" style={{marginTop: '10px'}}>
+                            {codigo}
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // ============================================
+        // LISTAS Y KEYS EN REACT
+        // ============================================
+        
+        /**
+         * En React, renderizamos listas usando el método .map()
+         * Cada elemento de la lista DEBE tener una prop "key" única
+         * Las keys ayudan a React a identificar qué elementos han cambiado
+         */
+
+        /**
+         * Ejemplo 1: Lista simple con map()
+         */
+        function ListaSimple() {
+            // Array de datos
+            const frutas = ["🍎 Manzana", "🍌 Plátano", "🍊 Naranja", "🍇 Uvas", "🍓 Fresa"];
+
+            return (
+                <div className="seccion">
+                    <h2>Lista Simple con map()</h2>
+                    
+                    <ul className="lista-simple">
+                        {/* Usamos map() para transformar cada elemento del array */}
+                        {frutas.map((fruta, index) => (
+                            // Key debe ser única - aquí usamos el índice
+                            // NOTA: Usar índice como key solo es aceptable si la lista no cambia
+                            <li key={index}>
+                                {fruta}
+                            </li>
+                        ))}
+                    </ul>
+
+                    <p style={{color: '#666', marginTop: '15px'}}>
+                        💡 Renderizamos {frutas.length} elementos usando map()
+                    </p>
+
+                    <MostrarCodigo 
+                        titulo="Ver código de lista simple"
+                        codigo={`function ListaSimple() {
+    const frutas = ["🍎 Manzana", "🍌 Plátano", "🍊 Naranja"];
+
+    return (
+        <ul className="lista-simple">
+            {/* Usamos map() para renderizar cada elemento */}
+            {frutas.map((fruta, index) => (
+                <li key={index}>
+                    {fruta}
+                </li>
+            ))}
+        </ul>
+    );
+}
+
+// IMPORTANTE: Usar índice como key solo si la lista no cambia
+// Para listas dinámicas, usa IDs únicos`}
+                    />
+                </div>
+            );
+        }
+
+        /**
+         * Ejemplo 2: Lista de objetos con IDs únicos
+         * Esta es la forma CORRECTA de manejar keys
+         */
+        function ListaProductos() {
+            // Array de objetos con IDs únicos
+            const [productos, setProductos] = React.useState([
+                { id: 1, nombre: "Laptop HP", precio: 899, categoria: "Electrónica", emoji: "💻" },
+                { id: 2, nombre: "Teclado Mecánico", precio: 120, categoria: "Accesorios", emoji: "⌨️" },
+                { id: 3, nombre: "Mouse Gaming", precio: 65, categoria: "Accesorios", emoji: "🖱️" },
+                { id: 4, nombre: "Monitor 4K", precio: 450, categoria: "Electrónica", emoji: "🖥️" },
+                { id: 5, nombre: "Webcam HD", precio: 89, categoria: "Accesorios", emoji: "📷" }
+            ]);
+
+            const eliminarProducto = (id) => {
+                setProductos(productos.filter(producto => producto.id !== id));
+            };
+
+            return (
+                <div className="seccion">
+                    <h2>🛍️ Lista de Productos</h2>
+                    
+                    {productos.map((producto) => (
+                        // Usamos el ID único como key - ESTO ES LO CORRECTO
+                        <div key={producto.id} className="tarjeta-producto">
+                            <div style={{fontSize: '48px'}}>
+                                {producto.emoji}
+                            </div>
+                            <div>
+                                <h3 style={{margin: '0 0 10px 0'}}>{producto.nombre}</h3>
+                                <p style={{color: '#666', margin: 0}}>
+                                    Categoría: {producto.categoria}
+                                </p>
+                            </div>
+                            <div>
+                                <div className="precio">${producto.precio}</div>
+                                <button 
+                                    className="btn-eliminar"
+                                    onClick={() => eliminarProducto(producto.id)}
+                                >
+                                    🗑️ Eliminar
+                                </button>
+                            </div>
+                        </div>
+                    ))}
+
+                    {productos.length === 0 && (
+                        <p style={{textAlign: 'center', color: '#999', padding: '40px'}}>
+                            No hay productos disponibles
+                        </p>
+                    )}
+
+                    <MostrarCodigo 
+                        titulo="Ver código de lista de productos"
+                        codigo={`function ListaProductos() {
+    const [productos, setProductos] = React.useState([
+        { id: 1, nombre: "Laptop HP", precio: 899, categoria: "Electrónica", emoji: "💻" },
+        { id: 2, nombre: "Teclado Mecánico", precio: 120, categoria: "Accesorios", emoji: "⌨️" },
+        // ...más productos
+    ]);
+
+    const eliminarProducto = (id) => {
+        // Filtra el producto por ID
+        setProductos(productos.filter(producto => producto.id !== id));
+    };
+
+    return (
+        <div>
+            {productos.map((producto) => (
+                {/* ✅ IMPORTANTE: Usa el ID como key, NO el índice */}
+                <div key={producto.id} className="tarjeta-producto">
+                    <div>{producto.emoji}</div>
+                    <div>
+                        <h3>{producto.nombre}</h3>
+                        <p>Categoría: {producto.categoria}</p>
+                    </div>
+                    <div>
+                        <div className="precio">$\{producto.precio}</div>
+                        <button onClick={() => eliminarProducto(producto.id)}>
+                            🗑️ Eliminar
+                        </button>
+                    </div>
+                </div>
+            ))}
+        </div>
+    );
+}
+
+// ❌ MAL: key={index}
+// ✅ BIEN: key={producto.id}`}
+                    />
+                </div>
+            );
+        }
+
+        /**
+         * Ejemplo 3: Lista filtrable
+         * Demuestra cómo filtrar y mapear listas
+         */
+        function ListaFiltrable() {
+            const [filtro, setFiltro] = React.useState("todos");
+            
+            const usuarios = [
+                { id: 1, nombre: "Ana García", rol: "admin", activo: true },
+                { id: 2, nombre: "Carlos López", rol: "usuario", activo: true },
+                { id: 3, nombre: "María Rodríguez", rol: "admin", activo: false },
+                { id: 4, nombre: "Juan Pérez", rol: "usuario", activo: true },
+                { id: 5, nombre: "Laura Martínez", rol: "moderador", activo: true },
+                { id: 6, nombre: "Pedro Sánchez", rol: "usuario", activo: false }
+            ];
+
+            // Filtrar usuarios según el filtro activo
+            const usuariosFiltrados = usuarios.filter(usuario => {
+                if (filtro === "todos") return true;
+                if (filtro === "activos") return usuario.activo;
+                if (filtro === "inactivos") return !usuario.activo;
+                return usuario.rol === filtro;
+            });
+
+            return (
+                <div className="seccion">
+                    <h2>👥 Lista de Usuarios Filtrable</h2>
+                    
+                    {/* Botones de filtro */}
+                    <div className="filtros">
+                        <button 
+                            className={filtro === "todos" ? "filtro-activo" : ""}
+                            onClick={() => setFiltro("todos")}
+                        >
+                            Todos ({usuarios.length})
+                        </button>
+                        <button 
+                            className={filtro === "activos" ? "filtro-activo" : ""}
+                            onClick={() => setFiltro("activos")}
+                        >
+                            Activos ({usuarios.filter(u => u.activo).length})
+                        </button>
+                        <button 
+                            className={filtro === "inactivos" ? "filtro-activo" : ""}
+                            onClick={() => setFiltro("inactivos")}
+                        >
+                            Inactivos ({usuarios.filter(u => !u.activo).length})
+                        </button>
+                        <button 
+                            className={filtro === "admin" ? "filtro-activo" : ""}
+                            onClick={() => setFiltro("admin")}
+                        >
+                            Admins
+                        </button>
+                        <button 
+                            className={filtro === "usuario" ? "filtro-activo" : ""}
+                            onClick={() => setFiltro("usuario")}
+                        >
+                            Usuarios
+                        </button>
+                    </div>
+
+                    {/* Grid de usuarios filtrados */}
+                    <div className="grid-usuarios">
+                        {usuariosFiltrados.map(usuario => (
+                            <div key={usuario.id} className="tarjeta-usuario">
+                                <div style={{fontSize: '48px', marginBottom: '10px'}}>
+                                    {usuario.activo ? "👤" : "😴"}
+                                </div>
+                                <h3 style={{margin: '10px 0'}}>{usuario.nombre}</h3>
+                                <p style={{
+                                    backgroundColor: 'rgba(255,255,255,0.2)',
+                                    padding: '5px 10px',
+                                    borderRadius: '15px',
+                                    fontSize: '14px',
+                                    margin: '5px 0'
+                                }}>
+                                    {usuario.rol.toUpperCase()}
+                                </p>
+                                <p style={{fontSize: '14px', opacity: 0.9}}>
+                                    {usuario.activo ? "✅ Activo" : "⛔ Inactivo"}
+                                </p>
+                            </div>
+                        ))}
+                    </div>
+
+                    <p style={{color: '#666', marginTop: '15px'}}>
+                        Mostrando {usuariosFiltrados.length} de {usuarios.length} usuarios
+                    </p>
+
+                    <MostrarCodigo 
+                        titulo="Ver código de lista filtrable"
+                        codigo={`function ListaFiltrable() {
+    const [filtro, setFiltro] = React.useState("todos");
+    
+    const usuarios = [
+        { id: 1, nombre: "Ana García", rol: "admin", activo: true },
+        { id: 2, nombre: "Carlos López", rol: "usuario", activo: true },
+        { id: 3, nombre: "María Rodríguez", rol: "admin", activo: false },
+        // ...más usuarios
+    ];
+
+    // Filtrar usuarios según el filtro activo
+    const usuariosFiltrados = usuarios.filter(usuario => {
+        if (filtro === "todos") return true;
+        if (filtro === "activos") return usuario.activo;
+        if (filtro === "inactivos") return !usuario.activo;
+        return usuario.rol === filtro;
+    });
+
+    return (
+        <div>
+            {/* Botones de filtro */}
+            <button onClick={() => setFiltro("todos")}>
+                Todos ({usuarios.length})
+            </button>
+            <button onClick={() => setFiltro("activos")}>
+                Activos
+            </button>
+            <button onClick={() => setFiltro("admin")}>
+                Admins
+            </button>
+
+            {/* Lista filtrada */}
+            <div>
+                {usuariosFiltrados.map(usuario => (
+                    <div key={usuario.id}>
+                        <h3>{usuario.nombre}</h3>
+                        <p>{usuario.rol}</p>
+                        <p>{usuario.activo ? "✅ Activo" : "⛔ Inactivo"}</p>
+                    </div>
+                ))}
+            </div>
+        </div>
+    );
+}
+
+// Combina filter() + map() para listas dinámicas`}
+                    />
+                </div>
+            );
+        }
+
+        /**
+         * Ejemplo 4: Listas anidadas
+         * Múltiples niveles de map()
+         */
+        function ListasAnidadas() {
+            const categorias = [
+                {
+                    id: 1,
+                    nombre: "Frontend",
+                    tecnologias: ["React", "Vue", "Angular", "Svelte"]
+                },
+                {
+                    id: 2,
+                    nombre: "Backend",
+                    tecnologias: ["Node.js", "Django", "Laravel", "Spring"]
+                },
+                {
+                    id: 3,
+                    nombre: "Base de Datos",
+                    tecnologias: ["MongoDB", "PostgreSQL", "MySQL", "Redis"]
+                }
+            ];
+
+            return (
+                <div className="seccion">
+                    <h2>🔧 Listas Anidadas</h2>
+                    
+                    {/* Primer nivel: categorías */}
+                    {categorias.map(categoria => (
+                        <div 
+                            key={categoria.id}
+                            style={{
+                                backgroundColor: 'white',
+                                padding: '20px',
+                                borderRadius: '8px',
+                                marginBottom: '15px'
+                            }}
+                        >
+                            <h3 style={{
+                                color: '#667eea',
+                                margin: '0 0 15px 0'
+                            }}>
+                                {categoria.nombre}
+                            </h3>
+                            
+                            {/* Segundo nivel: tecnologías */}
+                            <div style={{
+                                display: 'flex',
+                                gap: '10px',
+                                flexWrap: 'wrap'
+                            }}>
+                                {categoria.tecnologias.map((tech, index) => (
+                                    <span 
+                                        key={`${categoria.id}-${index}`}
+                                        style={{
+                                            backgroundColor: '#61dafb',
+                                            color: '#000',
+                                            padding: '8px 16px',
+                                            borderRadius: '20px',
+                                            fontSize: '14px',
+                                            fontWeight: 'bold'
+                                        }}
+                                    >
+                                        {tech}
+                                    </span>
+                                ))}
+                            </div>
+                        </div>
+                    ))}
+
+                    <MostrarCodigo 
+                        titulo="Ver código de listas anidadas"
+                        codigo={`function ListasAnidadas() {
+    const categorias = [
+        {
+            id: 1,
+            nombre: "Frontend",
+            tecnologias: ["React", "Vue", "Angular", "Svelte"]
+        },
+        {
+            id: 2,
+            nombre: "Backend",
+            tecnologias: ["Node.js", "Django", "Laravel"]
+        }
+    ];
+
+    return (
+        <div>
+            {/* Primer nivel: map() de categorías */}
+            {categorias.map(categoria => (
+                <div key={categoria.id}>
+                    <h3>{categoria.nombre}</h3>
+                    
+                    {/* Segundo nivel: map() de tecnologías */}
+                    <div>
+                        {categoria.tecnologias.map((tech, index) => (
+                            <span 
+                                key={\`\${categoria.id}-\${index}\`}
+                                className="badge"
+                            >
+                                {tech}
+                            </span>
+                        ))}
+                    </div>
+                </div>
+            ))}
+        </div>
+    );
+}
+
+// ✅ Keys únicas en listas anidadas:
+// Primer nivel: usa categoria.id
+// Segundo nivel: combina categoria.id + index
+// Ejemplo: key={\`\${categoria.id}-\${index}\`}`}
+                    />
+                </div>
+            );
+        }
+
+        /**
+         * Componente principal
+         */
+        function App() {
+            return (
+                <div className="container">
+                    <h1>Listas y Keys en React</h1>
+                    
+                    <ListaSimple />
+                    <ListaProductos />
+                    <ListaFiltrable />
+                    <ListasAnidadas />
+
+                    <div style={{
+                        backgroundColor: '#f0f0f0',
+                        padding: '20px',
+                        borderRadius: '8px',
+                        marginTop: '20px'
+                    }}>
+                        <h2>💡 Puntos Clave sobre Listas y Keys</h2>
+                        <ul>
+                            <li>
+                                <strong>map():</strong> Es el método principal para renderizar listas
+                            </li>
+                            <li>
+                                <strong>Keys únicas:</strong> Cada elemento debe tener una key única y estable
+                            </li>
+                            <li>
+                                <strong>IDs vs Índices:</strong> Usa IDs únicos, no índices (a menos que la lista sea estática)
+                            </li>
+                            <li>
+                                <strong>Performance:</strong> Las keys ayudan a React a optimizar re-renders
+                            </li>
+                            <li>
+                                <strong>No en DOM:</strong> Las keys no aparecen como atributos en el DOM
+                            </li>
+                            <li>
+                                <strong>Filtrado:</strong> Combina filter() y map() para listas dinámicas
+                            </li>
+                        </ul>
+                        
+                        <div style={{
+                            backgroundColor: '#fff3cd',
+                            border: '1px solid #ffc107',
+                            padding: '15px',
+                            borderRadius: '6px',
+                            marginTop: '15px'
+                        }}>
+                            <strong>⚠️ Advertencia:</strong> Nunca uses el índice del array como key 
+                            si la lista puede cambiar de orden, agregar o eliminar elementos. 
+                            Esto puede causar bugs difíciles de detectar.
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+
+    <!-- Navegación entre tutoriales -->
+    <nav style="position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: white; padding: 15px 30px; border-radius: 50px; box-shadow: 0 10px 40px rgba(0,0,0,0.2); display: flex; gap: 15px; z-index: 1000;">
+        <a href="../04-eventos/index.html" style="text-decoration: none; padding: 10px 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 25px; font-weight: 600; transition: all 0.3s; display: inline-block;">
+            ← Eventos
+        </a>
+        <a href="../index.html" style="text-decoration: none; padding: 10px 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 25px; font-weight: 600; transition: all 0.3s; display: inline-block;">
+            🏠 Índice
+        </a>
+        <a href="../06-renderizado-condicional/index.html" style="text-decoration: none; padding: 10px 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 25px; font-weight: 600; transition: all 0.3s; display: inline-block;">
+            Condicional →
+        </a>
+    </nav>
+</body>
+</html>

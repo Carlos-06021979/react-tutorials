@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>09 - Context API</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 1000px;
+            margin: 50px auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+        }
+        .tema-claro {
+            background-color: white;
+            color: #333;
+        }
+        .tema-oscuro {
+            background-color: #2d2d2d;
+            color: #f5f5f5;
+        }
+        h1 {
+            color: #61dafb;
+            border-bottom: 3px solid #61dafb;
+            padding-bottom: 10px;
+        }
+        .seccion {
+            padding: 25px;
+            border-radius: 8px;
+            margin: 20px 0;
+            transition: all 0.3s;
+        }
+        .tema-claro .seccion {
+            background-color: #f9f9f9;
+        }
+        .tema-oscuro .seccion {
+            background-color: #1a1a1a;
+        }
+        button {
+            background-color: #61dafb;
+            color: #000;
+            border: none;
+            padding: 12px 24px;
+            margin: 5px;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        button:hover {
+            background-color: #4fa8c5;
+            transform: translateY(-2px);
+        }
+        .tarjeta {
+            padding: 20px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border: 2px solid #61dafb;
+        }
+        .tema-claro .tarjeta {
+            background-color: white;
+        }
+        .tema-oscuro .tarjeta {
+            background-color: #2a2a2a;
+            border-color: #4fa8c5;
+        }
+        .usuario-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            padding: 20px;
+            border-radius: 12px;
+            margin: 15px 0;
+        }
+        .tema-claro .usuario-info {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .tema-oscuro .usuario-info {
+            background: linear-gradient(135deg, #4a5568 0%, #2d3748 100%);
+            color: #f5f5f5;
+        }
+        .avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            background-color: rgba(255,255,255,0.3);
+        }
+        .contador-global {
+            font-size: 64px;
+            font-weight: bold;
+            text-align: center;
+            margin: 20px 0;
+            color: #667eea;
+        }
+        .idioma-selector {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin: 20px 0;
+        }
+        .componente-anidado {
+            border-left: 4px solid;
+            padding-left: 20px;
+            margin: 15px 0;
+        }
+        .nivel-1 { border-color: #61dafb; }
+        .nivel-2 { border-color: #667eea; }
+        .nivel-3 { border-color: #764ba2; }
+        .btn-ver-codigo {
+            background-color: #667eea;
+            color: white;
+            padding: 8px 16px;
+            font-size: 14px;
+            margin-top: 10px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .btn-ver-codigo:hover {
+            background-color: #5568d3;
+        }
+        .codigo-colapsable {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+        }
+        .codigo-colapsable.mostrar {
+            max-height: 2000px;
+            transition: max-height 0.5s ease-in;
+        }
+        .codigo {
+            background-color: #2d2d2d;
+            color: #00ff00;
+            padding: 15px;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            overflow-x: auto;
+            margin: 10px 0;
+            white-space: pre-wrap;
+        }
+        .contenedor-boton-codigo {
+            margin-top: 20px;
+            margin-bottom: 10px;
+            padding-top: 15px;
+            border-top: 1px dashed #ddd;
+        }
+        .contenedor-boton-codigo .codigo {
+            background-color: #2d2d2d !important;
+            color: #00ff00 !important;
+            padding: 15px !important;
+            margin: 10px 0 !important;
+            border-radius: 6px !important;
+            font-family: 'Courier New', monospace !important;
+            font-size: 14px !important;
+            line-height: 1.5 !important;
+            overflow-x: auto !important;
+            white-space: pre-wrap !important;
+            word-wrap: break-word !important;
+            border: none !important;
+            box-shadow: none !important;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        // ============================================
+        // COMPONENTE PARA MOSTRAR CÓDIGO
+        // ============================================
+        
+        function MostrarCodigo({ codigo, titulo = "Ver código fuente" }) {
+            const [mostrar, setMostrar] = React.useState(false);
+            
+            return (
+                <div className="contenedor-boton-codigo">
+                    <button 
+                        className="btn-ver-codigo"
+                        onClick={() => setMostrar(!mostrar)}
+                    >
+                        {mostrar ? '📕 Ocultar código' : '📖 ' + titulo}
+                    </button>
+                    <div className={`codigo-colapsable ${mostrar ? 'mostrar' : ''}`}>
+                        <div className="codigo" style={{marginTop: '10px'}}>
+                            {codigo}
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // ============================================
+        // CONTEXT API
+        // ============================================
+        
+        /**
+         * Context API permite compartir datos entre componentes
+         * sin tener que pasar props manualmente en cada nivel.
+         * 
+         * Útil para:
+         * - Tema (claro/oscuro)
+         * - Idioma
+         * - Usuario autenticado
+         * - Configuración global
+         */
+
+        // ============================================
+        // EJEMPLO 1: Context de Tema
+        // ============================================
+        
+        // 1. Crear el Context
+        const TemaContext = React.createContext();
+
+        // 2. Crear un Provider personalizado
+        function TemaProvider({ children }) {
+            const [tema, setTema] = React.useState("claro");
+
+            const toggleTema = () => {
+                setTema(tema === "claro" ? "oscuro" : "claro");
+            };
+
+            // El value contiene todo lo que queremos compartir
+            const valor = {
+                tema,
+                toggleTema
+            };
+
+            return (
+                <TemaContext.Provider value={valor}>
+                    {children}
+                </TemaContext.Provider>
+            );
+        }
+
+        // 3. Componentes que consumen el Context
+        function BotonCambiarTema() {
+            // useContext nos da acceso al valor del Context
+            const { tema, toggleTema } = React.useContext(TemaContext);
+
+            return (
+                <>
+                    <button onClick={toggleTema}>
+                        {tema === "claro" ? "🌙 Modo Oscuro" : "☀️ Modo Claro"}
+                    </button>
+
+                    <MostrarCodigo 
+                        titulo="Ver código del Context de Tema"
+                        codigo={`// 1. Crear el Context
+const TemaContext = React.createContext();
+
+// 2. Crear el Provider
+function TemaProvider({ children }) {
+    const [tema, setTema] = React.useState("claro");
+
+    const toggleTema = () => {
+        setTema(tema === "claro" ? "oscuro" : "claro");
+    };
+
+    const valor = { tema, toggleTema };
+
+    return (
+        <TemaContext.Provider value={valor}>
+            {children}
+        </TemaContext.Provider>
+    );
+}
+
+// 3. Usar el Context en componentes
+function BotonCambiarTema() {
+    // useContext nos da acceso al valor del Context
+    const { tema, toggleTema } = React.useContext(TemaContext);
+
+    return (
+        <button onClick={toggleTema}>
+            {tema === "claro" ? "🌙 Modo Oscuro" : "☀️ Modo Claro"}
+        </button>
+    );
+}
+
+// 4. Envolver la app con el Provider
+function App() {
+    return (
+        <TemaProvider>
+            <BotonCambiarTema />
+            {/* Cualquier componente puede acceder al tema */}
+        </TemaProvider>
+    );
+}`}
+                    />
+                </>
+            );
+        }
+
+        function InfoTema() {
+            const { tema } = React.useContext(TemaContext);
+
+            return (
+                <div className="tarjeta">
+                    <h3>Información del Tema</h3>
+                    <p>
+                        <strong>Tema actual:</strong> {tema === "claro" ? "☀️ Claro" : "🌙 Oscuro"}
+                    </p>
+                    <p>
+                        Este componente accede al tema sin recibir props.
+                        ¡Está usando Context!
+                    </p>
+                </div>
+            );
+        }
+
+        // ============================================
+        // EJEMPLO 2: Context de Usuario
+        // ============================================
+        
+        const UsuarioContext = React.createContext();
+
+        function UsuarioProvider({ children }) {
+            const [usuario, setUsuario] = React.useState(null);
+
+            const iniciarSesion = (nombre, email) => {
+                setUsuario({ nombre, email, id: Date.now() });
+            };
+
+            const cerrarSesion = () => {
+                setUsuario(null);
+            };
+
+            return (
+                <UsuarioContext.Provider value={{ usuario, iniciarSesion, cerrarSesion }}>
+                    {children}
+                </UsuarioContext.Provider>
+            );
+        }
+
+        function PanelUsuario() {
+            const { usuario, iniciarSesion, cerrarSesion } = React.useContext(UsuarioContext);
+
+            if (!usuario) {
+                return (
+                    <div className="seccion">
+                        <h2>👤 Panel de Usuario</h2>
+                        <div className="tarjeta">
+                            <h3>No hay sesión activa</h3>
+                            <p>Haz clic para iniciar sesión</p>
+                            <button onClick={() => iniciarSesion("María García", "maria@ejemplo.com")}>
+                                🔑 Iniciar Sesión
+                            </button>
+                        </div>
+                    </div>
+                );
+            }
+
+            return (
+                <div className="seccion">
+                    <h2>👤 Panel de Usuario</h2>
+                    <div className="usuario-info">
+                        <div className="avatar">👤</div>
+                        <div>
+                            <h3 style={{margin: '0 0 5px 0'}}>{usuario.nombre}</h3>
+                            <p style={{margin: 0, opacity: 0.9}}>{usuario.email}</p>
+                        </div>
+                    </div>
+                    <button onClick={cerrarSesion}>
+                        🚪 Cerrar Sesión
+                    </button>
+                </div>
+            );
+        }
+
+        function SaludoUsuario() {
+            const { usuario } = React.useContext(UsuarioContext);
+
+            if (!usuario) return null;
+
+            return (
+                <div className="tarjeta">
+                    <h3>¡Hola, {usuario.nombre}! 👋</h3>
+                    <p>Este componente también accede al usuario mediante Context.</p>
+                </div>
+            );
+        }
+
+        // ============================================
+        // EJEMPLO 3: Context de Contador Global
+        // ============================================
+        
+        const ContadorContext = React.createContext();
+
+        function ContadorProvider({ children }) {
+            const [contador, setContador] = React.useState(0);
+
+            const incrementar = () => setContador(c => c + 1);
+            const decrementar = () => setContador(c => c - 1);
+            const reiniciar = () => setContador(0);
+
+            return (
+                <ContadorContext.Provider value={{
+                    contador,
+                    incrementar,
+                    decrementar,
+                    reiniciar
+                }}>
+                    {children}
+                </ContadorContext.Provider>
+            );
+        }
+
+        function DisplayContador() {
+            const { contador } = React.useContext(ContadorContext);
+            
+            return (
+                <div className="contador-global">
+                    {contador}
+                </div>
+            );
+        }
+
+        function BotonesContador() {
+            const { incrementar, decrementar, reiniciar } = React.useContext(ContadorContext);
+
+            return (
+                <div style={{textAlign: 'center'}}>
+                    <button onClick={decrementar}>➖ Decrementar</button>
+                    <button onClick={reiniciar}>🔄 Reiniciar</button>
+                    <button onClick={incrementar}>➕ Incrementar</button>
+                </div>
+            );
+        }
+
+        function InfoContador() {
+            const { contador } = React.useContext(ContadorContext);
+
+            return (
+                <div className="tarjeta">
+                    <h3>📊 Información del Contador</h3>
+                    <p><strong>Valor actual:</strong> {contador}</p>
+                    <p><strong>Es par:</strong> {contador % 2 === 0 ? "✅ Sí" : "❌ No"}</p>
+                    <p><strong>Es positivo:</strong> {contador > 0 ? "✅ Sí" : "❌ No"}</p>
+                </div>
+            );
+        }
+
+        // Componente de ejemplo para mostrar el código del contador
+        function SeccionContadorGlobal() {
+            return (
+                <div className="seccion">
+                    <h2>🔢 Contador Global con Context</h2>
+                    <p>El mismo contador accesible desde múltiples componentes sin props.</p>
+                    
+                    <DisplayContador />
+                    <BotonesContador />
+                    <InfoContador />
+
+                    <MostrarCodigo 
+                        titulo="Ver código del Contador con Context"
+                        codigo={`// 1. Crear el Context
+const ContadorContext = React.createContext();
+
+// 2. Crear el Provider
+function ContadorProvider({ children }) {
+    const [contador, setContador] = React.useState(0);
+
+    const incrementar = () => setContador(contador + 1);
+    const decrementar = () => setContador(contador - 1);
+    const reiniciar = () => setContador(0);
+
+    return (
+        <ContadorContext.Provider value={{
+            contador,
+            incrementar,
+            decrementar,
+            reiniciar
+        }}>
+            {children}
+        </ContadorContext.Provider>
+    );
+}
+
+// 3. Usar el Context en componentes hijos
+function DisplayContador() {
+    const { contador } = React.useContext(ContadorContext);
+    return <div className="contador-global">{contador}</div>;
+}
+
+function BotonesContador() {
+    const { incrementar, decrementar, reiniciar } = React.useContext(ContadorContext);
+    
+    return (
+        <div>
+            <button onClick={decrementar}>➖</button>
+            <button onClick={reiniciar}>🔄</button>
+            <button onClick={incrementar}>➕</button>
+        </div>
+    );
+}
+
+// 4. Envolver la app con el Provider
+function App() {
+    return (
+        <ContadorProvider>
+            <DisplayContador />
+            <BotonesContador />
+        </ContadorProvider>
+    );
+}
+
+// ✅ El contador es accesible desde cualquier componente
+// sin necesidad de pasar props`}
+                    />
+                </div>
+            );
+        }
+
+        // ============================================
+        // EJEMPLO 4: Múltiples Contexts
+        // ============================================
+        
+        const IdiomaContext = React.createContext();
+
+        function IdiomaProvider({ children }) {
+            const [idioma, setIdioma] = React.useState("es");
+
+            const traducciones = {
+                es: {
+                    titulo: "Bienvenido",
+                    descripcion: "Este es un ejemplo de Context API con múltiples idiomas",
+                    boton: "Cambiar Idioma"
+                },
+                en: {
+                    titulo: "Welcome",
+                    descripcion: "This is a Context API example with multiple languages",
+                    boton: "Change Language"
+                },
+                fr: {
+                    titulo: "Bienvenue",
+                    descripcion: "Ceci est un exemple de Context API avec plusieurs langues",
+                    boton: "Changer de Langue"
+                }
+            };
+
+            return (
+                <IdiomaContext.Provider value={{ idioma, setIdioma, traducciones }}>
+                    {children}
+                </IdiomaContext.Provider>
+            );
+        }
+
+        function SelectorIdioma() {
+            const { idioma, setIdioma } = React.useContext(IdiomaContext);
+
+            return (
+                <div className="idioma-selector">
+                    <button 
+                        onClick={() => setIdioma("es")}
+                        style={{
+                            backgroundColor: idioma === "es" ? "#667eea" : "#61dafb",
+                            color: idioma === "es" ? "white" : "#000"
+                        }}
+                    >
+                        🇪🇸 Español
+                    </button>
+                    <button 
+                        onClick={() => setIdioma("en")}
+                        style={{
+                            backgroundColor: idioma === "en" ? "#667eea" : "#61dafb",
+                            color: idioma === "en" ? "white" : "#000"
+                        }}
+                    >
+                        🇺🇸 English
+                    </button>
+                    <button 
+                        onClick={() => setIdioma("fr")}
+                        style={{
+                            backgroundColor: idioma === "fr" ? "#667eea" : "#61dafb",
+                            color: idioma === "fr" ? "white" : "#000"
+                        }}
+                    >
+                        🇫🇷 Français
+                    </button>
+                </div>
+            );
+        }
+
+        function ContenidoTraducido() {
+            const { idioma, traducciones } = React.useContext(IdiomaContext);
+            const texto = traducciones[idioma];
+
+            return (
+                <div className="tarjeta">
+                    <h3>{texto.titulo}</h3>
+                    <p>{texto.descripcion}</p>
+                </div>
+            );
+        }
+
+        // ============================================
+        // EJEMPLO 5: Componentes Anidados
+        // Demuestra cómo Context evita "prop drilling"
+        // ============================================
+        
+        function ComponenteNivel1() {
+            return (
+                <div className="componente-anidado nivel-1">
+                    <h3>📦 Componente Nivel 1</h3>
+                    <p>No necesito recibir props para pasar datos hacia abajo</p>
+                    <ComponenteNivel2 />
+                </div>
+            );
+        }
+
+        function ComponenteNivel2() {
+            return (
+                <div className="componente-anidado nivel-2">
+                    <h3>📦 Componente Nivel 2</h3>
+                    <p>Tampoco necesito props intermedias</p>
+                    <ComponenteNivel3 />
+                </div>
+            );
+        }
+
+        function ComponenteNivel3() {
+            // Este componente profundamente anidado puede acceder directamente al Context
+            const { contador } = React.useContext(ContadorContext);
+            const { tema } = React.useContext(TemaContext);
+
+            return (
+                <div className="componente-anidado nivel-3">
+                    <h3>📦 Componente Nivel 3 (Profundo)</h3>
+                    <p>
+                        ¡Puedo acceder directamente a los datos del Context!
+                    </p>
+                    <p><strong>Contador:</strong> {contador}</p>
+                    <p><strong>Tema:</strong> {tema}</p>
+                </div>
+            );
+        }
+
+        // ============================================
+        // COMPONENTE PRINCIPAL
+        // ============================================
+        
+        function ContenidoApp() {
+            const { tema } = React.useContext(TemaContext);
+
+            return (
+                <div className={`container tema-${tema}`}>
+                    <h1>Context API en React</h1>
+                    
+                    <div className="seccion">
+                        <h2>🎨 Control de Tema</h2>
+                        <BotonCambiarTema />
+                        <InfoTema />
+                    </div>
+
+                    <PanelUsuario />
+                    <SaludoUsuario />
+
+                    <SeccionContadorGlobal />
+
+                    <div className="seccion">
+                        <h2>🌍 Múltiples Contexts</h2>
+                        <SelectorIdioma />
+                        <ContenidoTraducido />
+
+                        <MostrarCodigo 
+                            titulo="Ver código de múltiples Contexts"
+                            codigo={`// Puedes usar múltiples Contexts en la misma app
+
+// Context 1: Idioma
+const IdiomaContext = React.createContext();
+
+function IdiomaProvider({ children }) {
+    const [idioma, setIdioma] = React.useState("es");
+    
+    const traducciones = {
+        es: { titulo: "Bienvenido" },
+        en: { titulo: "Welcome" },
+        fr: { titulo: "Bienvenue" }
+    };
+
+    return (
+        <IdiomaContext.Provider value={{ idioma, setIdioma, traducciones }}>
+            {children}
+        </IdiomaContext.Provider>
+    );
+}
+
+// Context 2: Tema
+const TemaContext = React.createContext();
+
+function TemaProvider({ children }) {
+    const [tema, setTema] = React.useState("claro");
+    return (
+        <TemaContext.Provider value={{ tema, setTema }}>
+            {children}
+        </TemaContext.Provider>
+    );
+}
+
+// Componente que usa ambos Contexts
+function ContenidoTraducido() {
+    const { idioma, traducciones } = React.useContext(IdiomaContext);
+    const { tema } = React.useContext(TemaContext);
+    
+    return (
+        <div className={\`contenido tema-\${tema}\`}>
+            <h2>{traducciones[idioma].titulo}</h2>
+        </div>
+    );
+}
+
+// App con múltiples Providers anidados
+function App() {
+    return (
+        <TemaProvider>
+            <IdiomaProvider>
+                <ContenidoTraducido />
+            </IdiomaProvider>
+        </TemaProvider>
+    );
+}
+
+// ✅ Puedes anidar múltiples Providers
+// ⚠️ El orden de anidación no importa (salvo dependencias)`}
+                        />
+                    </div>
+
+                    <div className="seccion">
+                        <h2>📦 Componentes Anidados (Sin Prop Drilling)</h2>
+                        <ComponenteNivel1 />
+                    </div>
+
+                    <div className="seccion">
+                        <h2>💡 Puntos Clave sobre Context API</h2>
+                        <ul>
+                            <li>
+                                <strong>createContext():</strong> Crea un nuevo Context
+                            </li>
+                            <li>
+                                <strong>Provider:</strong> Componente que provee el valor
+                            </li>
+                            <li>
+                                <strong>useContext():</strong> Hook para consumir el Context
+                            </li>
+                            <li>
+                                <strong>Evita prop drilling:</strong> No necesitas pasar props por múltiples niveles
+                            </li>
+                            <li>
+                                <strong>Re-renders:</strong> Los componentes se re-renderizan cuando el Context cambia
+                            </li>
+                            <li>
+                                <strong>Múltiples Providers:</strong> Puedes anidar múltiples Providers
+                            </li>
+                            <li>
+                                <strong>Valor por defecto:</strong> createContext puede recibir un valor por defecto
+                            </li>
+                        </ul>
+
+                        <div style={{
+                            backgroundColor: tema === "claro" ? '#d1ecf1' : '#1a3a4a',
+                            border: `1px solid ${tema === "claro" ? '#bee5eb' : '#2a5a6a'}`,
+                            padding: '15px',
+                            borderRadius: '6px',
+                            marginTop: '15px'
+                        }}>
+                            <strong>💡 Cuándo usar Context:</strong>
+                            <ul style={{marginBottom: 0}}>
+                                <li>Datos que necesitan muchos componentes (tema, idioma, usuario)</li>
+                                <li>Cuando tienes "prop drilling" (pasar props por muchos niveles)</li>
+                                <li>Para estado global simple</li>
+                            </ul>
+                        </div>
+
+                        <div style={{
+                            backgroundColor: tema === "claro" ? '#fff3cd' : '#4a3800',
+                            border: `1px solid ${tema === "claro" ? '#ffeaa7' : '#6a5800'}`,
+                            padding: '15px',
+                            borderRadius: '6px',
+                            marginTop: '15px'
+                        }}>
+                            <strong>⚠️ Cuándo NO usar Context:</strong>
+                            <ul style={{marginBottom: 0}}>
+                                <li>Para optimización extrema (Context causa re-renders)</li>
+                                <li>Para datos que cambian muy frecuentemente</li>
+                                <li>Cuando props simples son suficientes</li>
+                                <li>Para estado complejo (mejor usar Redux o Zustand)</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        function App() {
+            // Anidamos múltiples Providers
+            return (
+                <TemaProvider>
+                    <UsuarioProvider>
+                        <ContadorProvider>
+                            <IdiomaProvider>
+                                <ContenidoApp />
+                            </IdiomaProvider>
+                        </ContadorProvider>
+                    </UsuarioProvider>
+                </TemaProvider>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+
+    <!-- Navegación entre tutoriales -->
+    <nav style="position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: white; padding: 15px 30px; border-radius: 50px; box-shadow: 0 10px 40px rgba(0,0,0,0.2); display: flex; gap: 15px; z-index: 1000;">
+        <a href="../08-useEffect/index.html" style="text-decoration: none; padding: 10px 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 25px; font-weight: 600; transition: all 0.3s; display: inline-block;">
+            ← useEffect
+        </a>
+        <a href="../index.html" style="text-decoration: none; padding: 10px 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 25px; font-weight: 600; transition: all 0.3s; display: inline-block;">
+            🏠 Índice
+        </a>
+        <a href="../10-custom-hooks/index.html" style="text-decoration: none; padding: 10px 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 25px; font-weight: 600; transition: all 0.3s; display: inline-block;">
+            Custom Hooks →
+        </a>
+    </nav>
+</body>
+</html>

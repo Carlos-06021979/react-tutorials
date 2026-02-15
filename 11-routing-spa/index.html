@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>11 - Routing en SPAs con React Router</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #61dafb;
+            border-bottom: 3px solid #61dafb;
+            padding-bottom: 10px;
+        }
+        h2 {
+            color: #667eea;
+            margin-top: 30px;
+        }
+        .seccion {
+            background-color: #f9f9f9;
+            padding: 25px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        .navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 15px 30px;
+            border-radius: 8px;
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+        .nav-link {
+            color: white;
+            background: rgba(255,255,255,0.2);
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            font-weight: 600;
+            border: none;
+            font-size: 16px;
+        }
+        .nav-link:hover {
+            background: rgba(255,255,255,0.3);
+            transform: translateY(-2px);
+        }
+        .nav-link.active {
+            background: white;
+            color: #667eea;
+        }
+        .page-content {
+            min-height: 300px;
+            padding: 30px;
+            background: white;
+            border-radius: 8px;
+            border: 2px solid #e0e0e0;
+            margin: 20px 0;
+        }
+        .demo-box {
+            background: #f8f9fa;
+            border: 2px dashed #667eea;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        .demo-title {
+            background: #667eea;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-weight: bold;
+            margin: -20px -20px 20px -20px;
+            text-align: center;
+        }
+        button {
+            background-color: #61dafb;
+            color: #000;
+            border: none;
+            padding: 12px 24px;
+            margin: 5px;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        button:hover {
+            background-color: #4fa8c5;
+            transform: translateY(-2px);
+        }
+        .codigo {
+            background-color: #2d2d2d;
+            color: #00ff00;
+            padding: 15px;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            overflow-x: auto;
+            margin: 15px 0;
+            white-space: pre-wrap;
+        }
+        .btn-ver-codigo {
+            background-color: #667eea;
+            color: white;
+            padding: 8px 16px;
+            font-size: 14px;
+            margin-top: 10px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .btn-ver-codigo:hover {
+            background-color: #5568d3;
+        }
+        .codigo-colapsable {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+        }
+        .codigo-colapsable.mostrar {
+            max-height: 3000px;
+            transition: max-height 0.5s ease-in;
+        }
+        .info-box {
+            background-color: #d1ecf1;
+            border: 1px solid #bee5eb;
+            padding: 20px;
+            border-radius: 6px;
+            margin: 15px 0;
+        }
+        .warning-box {
+            background-color: #fff3cd;
+            border: 1px solid #ffeaa7;
+            padding: 20px;
+            border-radius: 6px;
+            margin: 15px 0;
+        }
+        .success-box {
+            background-color: #d4edda;
+            border: 1px solid #c3e6cb;
+            padding: 20px;
+            border-radius: 6px;
+            margin: 15px 0;
+        }
+        .example-route {
+            background: white;
+            border-left: 4px solid #61dafb;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 4px;
+        }
+        .route-indicator {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        // ============================================
+        // COMPONENTE PARA MOSTRAR CÓDIGO
+        // ============================================
+        
+        function MostrarCodigo({ codigo, titulo = "Ver código fuente" }) {
+            const [mostrar, setMostrar] = React.useState(false);
+            
+            return (
+                <div>
+                    <button 
+                        className="btn-ver-codigo"
+                        onClick={() => setMostrar(!mostrar)}
+                    >
+                        {mostrar ? '📕 Ocultar código' : '📖 ' + titulo}
+                    </button>
+                    <div className={`codigo-colapsable ${mostrar ? 'mostrar' : ''}`}>
+                        <div className="codigo">
+                            {codigo}
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // ============================================
+        // SIMULACIÓN DE ROUTING SIN LIBRERÍA
+        // (Para demostración educativa)
+        // ============================================
+
+        /**
+         * En este tutorial mostramos el concepto de routing en SPAs
+         * 
+         * NOTA IMPORTANTE:
+         * Este ejemplo usa routing simulado para fines educativos.
+         * En el PROYECTO 2 (Movie Search) verás React Router REAL
+         * importado como módulo npm, que es como se usa en producción.
+         */
+
+        function App() {
+            const [currentRoute, setCurrentRoute] = React.useState('/');
+            const [params, setParams] = React.useState({});
+
+            // Simular navegación
+            const navigate = (path, paramsObj = {}) => {
+                setCurrentRoute(path);
+                setParams(paramsObj);
+                // Actualizar URL del navegador
+                window.history.pushState({}, '', path);
+            };
+
+            // Renderizar página según la ruta
+            const renderPage = () => {
+                if (currentRoute === '/') {
+                    return <HomePage navigate={navigate} />;
+                } else if (currentRoute === '/search') {
+                    return <SearchPage navigate={navigate} />;
+                } else if (currentRoute.startsWith('/user/')) {
+                    return <UserPage userId={params.id} navigate={navigate} />;
+                } else if (currentRoute === '/about') {
+                    return <AboutPage navigate={navigate} />;
+                } else {
+                    return <NotFoundPage navigate={navigate} />;
+                }
+            };
+
+            return (
+                <div className="container">
+                    <h1>🧭 Routing en SPAs</h1>
+
+                    <div className="info-box">
+                        <strong>📚 ¿Qué es Routing en SPAs?</strong>
+                        <p>
+                            El routing permite navegar entre diferentes "páginas" en una SPA
+                            sin recargar el navegador. Se actualiza la URL y el contenido
+                            de forma dinámica usando JavaScript.
+                        </p>
+                    </div>
+
+                    {/* Navegación */}
+                    <div className="navbar">
+                        <button
+                            className={`nav-link ${currentRoute === '/' ? 'active' : ''}`}
+                            onClick={() => navigate('/')}
+                        >
+                            🏠 Inicio
+                        </button>
+                        <button
+                            className={`nav-link ${currentRoute === '/search' ? 'active' : ''}`}
+                            onClick={() => navigate('/search')}
+                        >
+                            🔍 Buscar
+                        </button>
+                        <button
+                            className={`nav-link ${currentRoute === '/about' ? 'active' : ''}`}
+                            onClick={() => navigate('/about')}
+                        >
+                            ℹ️ Acerca de
+                        </button>
+                    </div>
+
+                    {/* Contenido de la página actual */}
+                    <div className="page-content">
+                        {renderPage()}
+                    </div>
+
+                    {/* Explicaciones */}
+                    <ExplicacionesReactRouter navigate={navigate} />
+                </div>
+            );
+        }
+
+        // ============================================
+        // PÁGINAS DE EJEMPLO
+        // ============================================
+
+        function HomePage({ navigate }) {
+            const usuarios = [
+                { id: 1, nombre: 'Ana García' },
+                { id: 2, nombre: 'Carlos López' },
+                { id: 3, nombre: 'María Rodríguez' }
+            ];
+
+            return (
+                <div>
+                    <span className="route-indicator">Ruta: /</span>
+                    <h2>🏠 Página de Inicio</h2>
+                    <p>Bienvenido a la demostración de routing en SPAs.</p>
+                    
+                    <h3>👥 Usuarios (Rutas con parámetros):</h3>
+                    {usuarios.map(usuario => (
+                        <div key={usuario.id} className="example-route">
+                            <strong>{usuario.nombre}</strong>
+                            <button onClick={() => navigate(`/user/${usuario.id}`, { id: usuario.id })}>
+                                Ver perfil →
+                            </button>
+                        </div>
+                    ))}
+                </div>
+            );
+        }
+
+        function SearchPage({ navigate }) {
+            const [query, setQuery] = React.useState('');
+
+            return (
+                <div>
+                    <span className="route-indicator">Ruta: /search</span>
+                    <h2>🔍 Página de Búsqueda</h2>
+                    <p>Esta es una página separada. Observa cómo la URL cambió sin recargar.</p>
+                    
+                    <div style={{ margin: '20px 0' }}>
+                        <input
+                            type="text"
+                            value={query}
+                            onChange={(e) => setQuery(e.target.value)}
+                            placeholder="Buscar..."
+                            style={{
+                                padding: '10px',
+                                fontSize: '16px',
+                                borderRadius: '6px',
+                                border: '2px solid #ddd',
+                                width: '300px'
+                            }}
+                        />
+                    </div>
+                    
+                    <button onClick={() => navigate('/')}>← Volver al inicio</button>
+                </div>
+            );
+        }
+
+        function UserPage({ userId, navigate }) {
+            return (
+                <div>
+                    <span className="route-indicator">Ruta: /user/{userId}</span>
+                    <h2>👤 Perfil de Usuario</h2>
+                    <div className="success-box">
+                        <p><strong>ID del usuario:</strong> {userId}</p>
+                        <p>Este parámetro se obtuvo de la URL usando routing dinámico.</p>
+                    </div>
+                    <button onClick={() => navigate('/')}>← Volver al inicio</button>
+                </div>
+            );
+        }
+
+        function AboutPage({ navigate }) {
+            return (
+                <div>
+                    <span className="route-indicator">Ruta: /about</span>
+                    <h2>ℹ️ Acerca de</h2>
+                    <p>Esta aplicación demuestra el concepto de routing en SPAs.</p>
+                    <p>En producción, se usa React Router como librería profesional.</p>
+                    <button onClick={() => navigate('/')}>← Volver al inicio</button>
+                </div>
+            );
+        }
+
+        function NotFoundPage({ navigate }) {
+            return (
+                <div>
+                    <h2>❌ 404 - Página no encontrada</h2>
+                    <p>La ruta que buscas no existe.</p>
+                    <button onClick={() => navigate('/')}>← Volver al inicio</button>
+                </div>
+            );
+        }
+
+        // ============================================
+        // EXPLICACIONES DE REACT ROUTER
+        // ============================================
+
+        function ExplicacionesReactRouter({ navigate }) {
+            return (
+                <>
+                    <div className="seccion">
+                        <h2>📖 React Router - La Librería Profesional</h2>
+                        
+                        <p>
+                            <strong>React Router</strong> es la librería estándar para routing en React.
+                            Lo que acabas de ver es una simulación educativa. En producción se usa React Router.
+                        </p>
+
+                        <div className="info-box">
+                            <strong>💡 Instalación en Proyectos Reales:</strong>
+                            <div className="codigo" style={{marginTop: '10px'}}>
+                                npm install react-router-dom
+                            </div>
+                        </div>
+
+                        <MostrarCodigo 
+                            titulo="Ver código de React Router Real"
+                            codigo={`// 1. Importar React Router (en main.jsx o index.jsx)
+import { BrowserRouter } from 'react-router-dom';
+import ReactDOM from 'react-dom/client';
+import App from './App';
+
+ReactDOM.createRoot(document.getElementById('root')).render(
+  <BrowserRouter>
+    <App />
+  </BrowserRouter>
+);
+
+// 2. Definir Rutas (en App.jsx)
+import { Routes, Route, Link } from 'react-router-dom';
+
+function App() {
+  return (
+    <>
+      <nav>
+        <Link to="/">Inicio</Link>
+        <Link to="/search">Buscar</Link>
+        <Link to="/about">Acerca de</Link>
+      </nav>
+
+      <Routes>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/search" element={<SearchPage />} />
+        <Route path="/about" element={<AboutPage />} />
+        <Route path="/user/:id" element={<UserPage />} />
+        <Route path="*" element={<NotFoundPage />} />
+      </Routes>
+    </>
+  );
+}
+
+// 3. Usar parámetros de ruta
+import { useParams, useNavigate } from 'react-router-dom';
+
+function UserPage() {
+  const { id } = useParams();  // Obtener :id de la URL
+  const navigate = useNavigate();  // Para navegar programáticamente
+  
+  return (
+    <div>
+      <h2>Usuario ID: {id}</h2>
+      <button onClick={() => navigate('/')}>
+        Volver
+      </button>
+    </div>
+  );
+}`}
+                        />
+                    </div>
+
+                    <div className="seccion">
+                        <h2>🎯 Hooks Principales de React Router</h2>
+
+                        <div className="example-route">
+                            <h3>useNavigate()</h3>
+                            <p>Navega programáticamente entre rutas.</p>
+                            <MostrarCodigo 
+                                titulo="Ver ejemplo"
+                                codigo={`import { useNavigate } from 'react-router-dom';
+
+function LoginPage() {
+  const navigate = useNavigate();
+  
+  const handleLogin = () => {
+    // ... lógica de login
+    navigate('/dashboard');  // Redirigir
+  };
+  
+  return <button onClick={handleLogin}>Iniciar Sesión</button>;
+}`}
+                            />
+                        </div>
+
+                        <div className="example-route">
+                            <h3>useParams()</h3>
+                            <p>Obtiene parámetros de la URL.</p>
+                            <MostrarCodigo 
+                                titulo="Ver ejemplo"
+                                codigo={`import { useParams } from 'react-router-dom';
+
+// Ruta: /user/:id
+function UserProfile() {
+  const { id } = useParams();  // Obtener :id de /user/123
+  
+  return <div>Usuario {id}</div>;
+}`}
+                            />
+                        </div>
+
+                        <div className="example-route">
+                            <h3>useLocation()</h3>
+                            <p>Obtiene información de la ubicación actual.</p>
+                            <MostrarCodigo 
+                                titulo="Ver ejemplo"
+                                codigo={`import { useLocation } from 'react-router-dom';
+
+function CurrentPage() {
+  const location = useLocation();
+  
+  return (
+    <div>
+      <p>Ruta actual: {location.pathname}</p>
+      <p>Query params: {location.search}</p>
+      <p>State: {JSON.stringify(location.state)}</p>
+    </div>
+  );
+}`}
+                            />
+                        </div>
+                    </div>
+
+                    <div className="seccion">
+                        <h2>🏗️ Layouts con Outlet</h2>
+                        
+                        <p>
+                            Los layouts permiten compartir componentes (navbar, footer) entre múltiples páginas.
+                        </p>
+
+                        <MostrarCodigo 
+                            titulo="Ver código de Layout con Outlet"
+                            codigo={`import { Outlet } from 'react-router-dom';
+
+// Layout compartido
+function Layout() {
+  return (
+    <div>
+      <header>
+        <Navbar />
+      </header>
+      
+      <main>
+        <Outlet /> {/* Aquí se renderizan las rutas hijas */}
+      </main>
+      
+      <footer>
+        <Footer />
+      </footer>
+    </div>
+  );
+}
+
+// Configuración de rutas
+<Routes>
+  <Route path="/" element={<Layout />}>
+    <Route index element={<HomePage />} />
+    <Route path="about" element={<AboutPage />} />
+    <Route path="contact" element={<ContactPage />} />
+  </Route>
+</Routes>
+
+// El Layout se renderiza una vez, solo cambia el <Outlet />`}
+                        />
+                    </div>
+
+                    <div className="seccion">
+                        <h2>🔒 Rutas Protegidas</h2>
+                        
+                        <MostrarCodigo 
+                            titulo="Ver código de Rutas Protegidas"
+                            codigo={`import { Navigate } from 'react-router-dom';
+
+function ProtectedRoute({ children }) {
+  const { user } = useAuth();  // Tu hook de autenticación
+  
+  if (!user) {
+    // Redirigir a login si no está autenticado
+    return <Navigate to="/login" replace />;
+  }
+  
+  return children;
+}
+
+// Uso en Routes
+<Route 
+  path="/dashboard" 
+  element={
+    <ProtectedRoute>
+      <Dashboard />
+    </ProtectedRoute>
+  } 
+/>`}
+                        />
+                    </div>
+
+                    <div className="seccion">
+                        <h2>🎯 Query Parameters</h2>
+                        
+                        <MostrarCodigo 
+                            titulo="Ver código de Query Params"
+                            codigo={`import { useLocation, useNavigate } from 'react-router-dom';
+
+function ProductsPage() {
+  const location = useLocation();
+  const navigate = useNavigate();
+  
+  // Leer query params: /products?category=electronics&sort=price
+  const params = new URLSearchParams(location.search);
+  const category = params.get('category');
+  const sort = params.get('sort');
+  
+  // Actualizar query params
+  const updateFilters = (newCategory) => {
+    navigate(\`/products?category=\${newCategory}&sort=price\`);
+  };
+  
+  return (
+    <div>
+      <p>Categoría: {category}</p>
+      <p>Orden: {sort}</p>
+      <button onClick={() => updateFilters('books')}>
+        Ver libros
+      </button>
+    </div>
+  );
+}`}
+                        />
+                    </div>
+
+                    <div className="success-box">
+                        <h3>✅ Ventajas de React Router</h3>
+                        <ul>
+                            <li>📱 URLs compartibles - cada página tiene su propia URL</li>
+                            <li>⏮️ Historial del navegador funciona (botón back/forward)</li>
+                            <li>🎯 Rutas dinámicas con parámetros</li>
+                            <li>🔒 Rutas protegidas para contenido privado</li>
+                            <li>⚡ Lazy loading de componentes</li>
+                            <li>🏗️ Layouts compartidos con Outlet</li>
+                            <li>📍 Navegación programática</li>
+                        </ul>
+                    </div>
+
+                    <div className="warning-box">
+                        <h3>⚠️ Errores Comunes</h3>
+                        <ul>
+                            <li>Olvidar envolver con <code>&lt;BrowserRouter&gt;</code></li>
+                            <li>Usar <code>&lt;a&gt;</code> en lugar de <code>&lt;Link&gt;</code> (recarga la página)</li>
+                            <li>No configurar el servidor para SPAs</li>
+                            <li>Intentar usar hooks fuera de BrowserRouter</li>
+                        </ul>
+                    </div>
+
+                    <div className="info-box">
+                        <h3>🚀 Ver Ejemplo Real</h3>
+                        <p>
+                            <strong>El Proyecto 2 (Movie Search)</strong> usa React Router REAL
+                            con toda su funcionalidad. Ve ahí para ver:
+                        </p>
+                        <ul>
+                            <li>✅ Importación como módulo npm</li>
+                            <li>✅ BrowserRouter configurado en main.jsx</li>
+                            <li>✅ Rutas definidas con Routes y Route</li>
+                            <li>✅ Navegación con Link y useNavigate</li>
+                            <li>✅ Parámetros dinámicos con useParams</li>
+                            <li>✅ Layout con Outlet</li>
+                            <li>✅ Sistema de favoritos con localStorage</li>
+                        </ul>
+                        <p style={{marginTop: '15px'}}>
+                            <strong>📂 Ubicación:</strong> <code>proyecto-02-movie-search/</code>
+                        </p>
+                    </div>
+
+                    <div className="seccion">
+                        <h2>📝 Resumen</h2>
+                        <ul>
+                            <li>🧭 <strong>SPAs</strong> navegan sin recargar la página</li>
+                            <li>📚 <strong>React Router</strong> es la librería estándar</li>
+                            <li>🔗 <strong>Link</strong> para navegación declarativa</li>
+                            <li>🚀 <strong>useNavigate</strong> para navegación programática</li>
+                            <li>📍 <strong>useParams</strong> para parámetros de URL</li>
+                            <li>🏗️ <strong>Outlet</strong> para layouts compartidos</li>
+                            <li>💾 <strong>BrowserRouter</strong> debe envolver toda la app</li>
+                        </ul>
+                    </div>
+                </>
+            );
+        }
+
+        // Renderizar la aplicación
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+
+    <!-- Navegación entre tutoriales -->
+    <nav style="position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: white; padding: 15px 30px; border-radius: 50px; box-shadow: 0 10px 40px rgba(0,0,0,0.2); display: flex; gap: 15px; z-index: 1000;">
+        <a href="../10-custom-hooks/index.html" style="text-decoration: none; padding: 10px 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 25px; font-weight: 600; transition: all 0.3s; display: inline-block;">
+            ← Custom Hooks
+        </a>
+        <a href="../index.html" style="text-decoration: none; padding: 10px 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 25px; font-weight: 600; transition: all 0.3s; display: inline-block;">
+            🏠 Índice
+        </a>
+    </nav>
+</body>
+</html>

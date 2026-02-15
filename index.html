@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tutoriales de React - Índice</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+                'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 60px 40px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 3.5rem;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .header p {
+            font-size: 1.3rem;
+            opacity: 0.95;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .section {
+            margin-bottom: 50px;
+        }
+
+        .section-title {
+            font-size: 2rem;
+            color: #333;
+            margin-bottom: 10px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid #667eea;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .section-description {
+            color: #666;
+            font-size: 1.1rem;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .tutorials-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+            margin-top: 20px;
+        }
+
+        .tutorial-card {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 12px;
+            padding: 25px;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+            text-decoration: none;
+            color: inherit;
+            display: block;
+        }
+
+        .tutorial-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+            border-color: #667eea;
+        }
+
+        .tutorial-number {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+        }
+
+        .tutorial-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .tutorial-description {
+            color: #666;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            margin-bottom: 15px;
+        }
+
+        .tutorial-topics {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .topic-tag {
+            background: rgba(102, 126, 234, 0.1);
+            color: #667eea;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+            gap: 30px;
+            margin-top: 20px;
+        }
+
+        .project-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 16px;
+            padding: 30px;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: block;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .project-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            transition: all 0.5s;
+            opacity: 0;
+        }
+
+        .project-card:hover::before {
+            opacity: 1;
+            transform: translate(-25%, -25%);
+        }
+
+        .project-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.5);
+        }
+
+        .project-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+
+        .project-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .project-description {
+            font-size: 1rem;
+            opacity: 0.95;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .project-features {
+            list-style: none;
+            margin-bottom: 20px;
+        }
+
+        .project-features li {
+            padding: 5px 0;
+            padding-left: 25px;
+            position: relative;
+        }
+
+        .project-features li::before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            font-weight: bold;
+            color: #4ade80;
+        }
+
+        .project-note {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            margin-top: 15px;
+            backdrop-filter: blur(10px);
+        }
+
+        .project-note strong {
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .special-badge {
+            display: inline-block;
+            background: #ffd700;
+            color: #333;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            margin-left: 10px;
+        }
+
+        .info-box {
+            background: linear-gradient(135deg, #ffeaa7 0%, #fdcb6e 100%);
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            border-left: 5px solid #f39c12;
+        }
+
+        .info-box h3 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 1.3rem;
+        }
+
+        .info-box p {
+            color: #555;
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+
+        .info-box ul {
+            margin-left: 20px;
+            color: #555;
+        }
+
+        .info-box ul li {
+            margin: 5px 0;
+        }
+
+        footer {
+            background: #f8f9fa;
+            padding: 30px;
+            text-align: center;
+            color: #666;
+            border-top: 2px solid #e9ecef;
+        }
+
+        footer p {
+            margin: 5px 0;
+        }
+
+        footer strong {
+            color: #667eea;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2.5rem;
+            }
+
+            .tutorials-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .projects-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .content {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>📚 Tutoriales de React</h1>
+            <p>Aprende React desde cero con ejemplos prácticos en español</p>
+        </div>
+
+        <div class="content">
+            <!-- Información inicial -->
+            <div class="info-box">
+                <h3>🎯 ¿Cómo usar estos tutoriales?</h3>
+                <p><strong>Tutoriales Didácticos (00-10):</strong> Son archivos HTML standalone. Solo haz clic y se abrirán en tu navegador. Perfectos para aprender conceptos específicos.</p>
+                <p><strong>Proyectos Reales:</strong> Requieren instalación. Sigue las instrucciones en el README de cada proyecto.</p>
+                <ul>
+                    <li>📖 Lee los comentarios en el código</li>
+                    <li>🔧 Modifica y experimenta</li>
+                    <li>📝 Completa los ejercicios sugeridos</li>
+                    <li>🚀 Sigue el orden recomendado</li>
+                </ul>
+            </div>
+
+            <!-- Tutoriales Didácticos -->
+            <section class="section">
+                <h2 class="section-title">
+                    <span>📖</span>
+                    Tutoriales Didácticos
+                    <span class="special-badge">EMPEZAR AQUÍ</span>
+                </h2>
+                <p class="section-description">
+                    Ejemplos standalone en HTML. Solo haz clic para abrir en el navegador.
+                    Cada tutorial cubre un concepto específico de React con ejemplos interactivos.
+                </p>
+
+                <div class="tutorials-grid">
+                    <!-- Tutorial 00 -->
+                    <a href="00-jsx-profundo/index.html" class="tutorial-card">
+                        <div class="tutorial-number">00</div>
+                        <div class="tutorial-title">⭐ JSX en Profundidad</div>
+                        <div class="tutorial-description">
+                            Comprende JSX antes de todo. Expresiones, atributos, diferencias con HTML, fragmentos y buenas prácticas.
+                        </div>
+                        <div class="tutorial-topics">
+                            <span class="topic-tag">JSX</span>
+                            <span class="topic-tag">Sintaxis</span>
+                            <span class="topic-tag">Babel</span>
+                        </div>
+                    </a>
+
+                    <!-- Tutorial 01 -->
+                    <a href="01-componentes-basicos/index.html" class="tutorial-card">
+                        <div class="tutorial-number">01</div>
+                        <div class="tutorial-title">🧩 Componentes Básicos</div>
+                        <div class="tutorial-description">
+                            Tu primer componente funcional. Aprende qué es un componente, cómo funciona JSX y cómo anidar componentes.
+                        </div>
+                        <div class="tutorial-topics">
+                            <span class="topic-tag">Componentes</span>
+                            <span class="topic-tag">JSX</span>
+                            <span class="topic-tag">Render</span>
+                        </div>
+                    </a>
+
+                    <!-- Tutorial 02 -->
+                    <a href="02-props/index.html" class="tutorial-card">
+                        <div class="tutorial-number">02</div>
+                        <div class="tutorial-title">📦 Props</div>
+                        <div class="tutorial-description">
+                            Pasa datos entre componentes. Destructuración, props por defecto, children y comunicación padre-hijo.
+                        </div>
+                        <div class="tutorial-topics">
+                            <span class="topic-tag">Props</span>
+                            <span class="topic-tag">Datos</span>
+                            <span class="topic-tag">Children</span>
+                        </div>
+                    </a>
+
+                    <!-- Tutorial 03 -->
+                    <a href="03-state-useState/index.html" class="tutorial-card">
+                        <div class="tutorial-number">03</div>
+                        <div class="tutorial-title">🔄 State y useState</div>
+                        <div class="tutorial-description">
+                            Datos que cambian en el tiempo. Contador, formularios, listas de tareas y manejo de arrays/objetos.
+                        </div>
+                        <div class="tutorial-topics">
+                            <span class="topic-tag">useState</span>
+                            <span class="topic-tag">State</span>
+                            <span class="topic-tag">Re-render</span>
+                        </div>
+                    </a>
+
+                    <!-- Tutorial 04 -->
+                    <a href="04-eventos/index.html" class="tutorial-card">
+                        <div class="tutorial-number">04</div>
+                        <div class="tutorial-title">🖱️ Eventos</div>
+                        <div class="tutorial-description">
+                            Click, onChange, onSubmit. Eventos de mouse, teclado y formularios con preventDefault.
+                        </div>
+                        <div class="tutorial-topics">
+                            <span class="topic-tag">Eventos</span>
+                            <span class="topic-tag">onClick</span>
+                            <span class="topic-tag">onChange</span>
+                        </div>
+                    </a>
+
+                    <!-- Tutorial 05 -->
+                    <a href="05-listas-y-keys/index.html" class="tutorial-card">
+                        <div class="tutorial-number">05</div>
+                        <div class="tutorial-title">📋 Listas y Keys</div>
+                        <div class="tutorial-description">
+                            Renderiza arrays con map(). Keys únicas, filtrado de listas y listas anidadas.
+                        </div>
+                        <div class="tutorial-topics">
+                            <span class="topic-tag">map()</span>
+                            <span class="topic-tag">Keys</span>
+                            <span class="topic-tag">Arrays</span>
+                        </div>
+                    </a>
+
+                    <!-- Tutorial 06 -->
+                    <a href="06-renderizado-condicional/index.html" class="tutorial-card">
+                        <div class="tutorial-number">06</div>
+                        <div class="tutorial-title">🔀 Renderizado Condicional</div>
+                        <div class="tutorial-description">
+                            Muestra u oculta elementos. Operador ternario, AND, switch/case y estados de carga.
+                        </div>
+                        <div class="tutorial-topics">
+                            <span class="topic-tag">Ternario</span>
+                            <span class="topic-tag">AND (&&)</span>
+                            <span class="topic-tag">Loading</span>
+                        </div>
+                    </a>
+
+                    <!-- Tutorial 07 -->
+                    <a href="07-formularios/index.html" class="tutorial-card">
+                        <div class="tutorial-number">07</div>
+                        <div class="tutorial-title">📝 Formularios</div>
+                        <div class="tutorial-description">
+                            Inputs controlados y validación. Text, email, checkbox, radio, select y textarea.
+                        </div>
+                        <div class="tutorial-topics">
+                            <span class="topic-tag">Forms</span>
+                            <span class="topic-tag">Validación</span>
+                            <span class="topic-tag">Inputs</span>
+                        </div>
+                    </a>
+
+                    <!-- Tutorial 08 -->
+                    <a href="08-useEffect/index.html" class="tutorial-card">
+                        <div class="tutorial-number">08</div>
+                        <div class="tutorial-title">⚡ useEffect</div>
+                        <div class="tutorial-description">
+                            Efectos secundarios y ciclo de vida. API calls, timers, cleanup y array de dependencias.
+                        </div>
+                        <div class="tutorial-topics">
+                            <span class="topic-tag">useEffect</span>
+                            <span class="topic-tag">Lifecycle</span>
+                            <span class="topic-tag">Cleanup</span>
+                        </div>
+                    </a>
+
+                    <!-- Tutorial 09 -->
+                    <a href="09-context-api/index.html" class="tutorial-card">
+                        <div class="tutorial-number">09</div>
+                        <div class="tutorial-title">🌐 Context API</div>
+                        <div class="tutorial-description">
+                            Estado global sin prop drilling. Provider, Consumer, useContext y múltiples contexts.
+                        </div>
+                        <div class="tutorial-topics">
+                            <span class="topic-tag">Context</span>
+                            <span class="topic-tag">Global State</span>
+                            <span class="topic-tag">Provider</span>
+                        </div>
+                    </a>
+
+                    <!-- Tutorial 10 -->
+                    <a href="10-custom-hooks/index.html" class="tutorial-card">
+                        <div class="tutorial-number">10</div>
+                        <div class="tutorial-title">🎣 Custom Hooks</div>
+                        <div class="tutorial-description">
+                            Reutiliza lógica entre componentes. useContador, useLocalStorage, useFetch y más.
+                        </div>
+                        <div class="tutorial-topics">
+                            <span class="topic-tag">Hooks</span>
+                            <span class="topic-tag">Reutilización</span>
+                            <span class="topic-tag">Custom</span>
+                        </div>
+                    </a>
+
+                    <!-- Tutorial 11 -->
+                    <a href="11-routing-spa/index.html" class="tutorial-card">
+                        <div class="tutorial-number">11</div>
+                        <div class="tutorial-title">🧭 Routing en SPAs</div>
+                        <div class="tutorial-description">
+                            Navegación sin recargar la página. React Router, rutas dinámicas, parámetros, lazy loading y rutas protegidas.
+                        </div>
+                        <div class="tutorial-topics">
+                            <span class="topic-tag">React Router</span>
+                            <span class="topic-tag">SPA</span>
+                            <span class="topic-tag">Navegación</span>
+                        </div>
+                    </a>
+                </div>
+            </section>
+
+            <!-- Proyectos Reales -->
+            <section class="section">
+                <h2 class="section-title">
+                    <span>🚀</span>
+                    Proyectos Reales
+                    <span class="special-badge">NIVEL PRO</span>
+                </h2>
+                <p class="section-description">
+                    Proyectos completos con estructura profesional. Incluyen componentes .jsx separados, 
+                    imports/exports, Vite, y todo lo necesario para proyectos reales.
+                </p>
+
+                <div class="projects-grid">
+                    <!-- Proyecto 1 -->
+                    <a href="proyecto-01-todo-app/README.md" class="project-card">
+                        <div class="project-icon">📝</div>
+                        <div class="project-title">Todo App</div>
+                        <div class="project-description">
+                            Aplicación completa de gestión de tareas con CRUD, edición inline y estadísticas en tiempo real.
+                        </div>
+                        <ul class="project-features">
+                            <li>Componentes .jsx separados</li>
+                            <li>CRUD completo (Create, Read, Update, Delete)</li>
+                            <li>Edición con doble click</li>
+                            <li>Estadísticas y barra de progreso</li>
+                            <li>Props y callbacks</li>
+                        </ul>
+                        <div class="project-note">
+                            <strong>📦 Instalación requerida:</strong>
+                            cd proyecto-01-todo-app → npm install → npm run dev
+                        </div>
+                    </a>
+
+                    <!-- Proyecto 2 -->
+                    <a href="proyecto-02-movie-search/README.md" class="project-card">
+                        <div class="project-icon">🎬</div>
+                        <div class="project-title">Movie Search</div>
+                        <div class="project-description">
+                            Buscador de películas y series con API real de TMDB. Modal interactivo, filtros y UI estilo streaming.
+                        </div>
+                        <ul class="project-features">
+                            <li>API real (The Movie Database)</li>
+                            <li>Búsqueda en tiempo real</li>
+                            <li>Modal con detalles completos</li>
+                            <li>Filtros: Trending y Popular</li>
+                            <li>Async/Await y Services</li>
+                        </ul>
+                        <div class="project-note">
+                            <strong>🔑 API Key requerida:</strong>
+                            Obtén tu key gratis en themoviedb.org/settings/api
+                        </div>
+                    </a>
+                </div>
+            </section>
+
+            <!-- Información adicional -->
+            <div class="info-box" style="background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%); border-left-color: #28a745;">
+                <h3>💡 Ruta de Aprendizaje Recomendada</h3>
+                <p><strong>Fase 1:</strong> Tutoriales 00-04 (Fundamentos)</p>
+                <p><strong>Fase 2:</strong> Tutoriales 05-07 (Renderizado y Formularios)</p>
+                <p><strong>Fase 3:</strong> ⭐ Proyecto 1 (Todo App) - ¡Aplica todo!</p>
+                <p><strong>Fase 4:</strong> Tutoriales 08-10 (Conceptos Avanzados)</p>
+                <p><strong>Fase 5:</strong> Tutorial 11 (Routing en SPAs)</p>
+                <p><strong>Fase 6:</strong> ⭐ Proyecto 2 (Movie Search) - ¡Nivel pro!</p>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer>
+            <p><strong>📚 Tutoriales de React en Español</strong></p>
+            <p>Creados con ❤️ para estudiantes y profesores</p>
+            <p style="margin-top: 15px; font-size: 0.9rem;">
+                🔗 Lee el README.md para más información | 
+                📖 Consulta PROYECTOS-REALES.md para detalles de proyectos
+            </p>
+        </footer>
+    </div>
+</body>
+</html>

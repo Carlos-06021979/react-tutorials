@@ -1,0 +1,12 @@
+{
+  "name": "react-tutorials",
+  "version": "1.0.0",
+  "description": "Tutoriales de React en Español",
+  "scripts": {
+    "start": "npx http-server -p 8000 -o",
+    "serve": "npx http-server"
+  },
+  "keywords": ["react", "tutorial", "español"],
+  "author": "",
+  "license": "MIT"
+}

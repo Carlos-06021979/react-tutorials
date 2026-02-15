@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>08 - useEffect Hook</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 900px;
+            margin: 50px auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #61dafb;
+            border-bottom: 3px solid #61dafb;
+            padding-bottom: 10px;
+        }
+        .seccion {
+            background-color: #f9f9f9;
+            padding: 25px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        button {
+            background-color: #61dafb;
+            color: #000;
+            border: none;
+            padding: 12px 24px;
+            margin: 5px;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        button:hover {
+            background-color: #4fa8c5;
+        }
+        .panel {
+            background-color: white;
+            padding: 25px;
+            border-radius: 8px;
+            margin: 15px 0;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .reloj {
+            font-size: 48px;
+            font-weight: bold;
+            text-align: center;
+            color: #667eea;
+            margin: 20px 0;
+            font-family: 'Courier New', monospace;
+        }
+        .contador {
+            font-size: 72px;
+            font-weight: bold;
+            text-align: center;
+            color: #764ba2;
+            margin: 20px 0;
+        }
+        .log {
+            background-color: #2d2d2d;
+            color: #00ff00;
+            padding: 15px;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            max-height: 200px;
+            overflow-y: auto;
+            margin: 15px 0;
+        }
+        .log-item {
+            margin: 3px 0;
+            padding: 3px;
+        }
+        .tarjeta-datos {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+        .cargando {
+            text-align: center;
+            padding: 30px;
+            color: #667eea;
+        }
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        input {
+            padding: 10px;
+            font-size: 16px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        input:focus {
+            outline: none;
+            border-color: #61dafb;
+        }
+        .btn-ver-codigo {
+            background-color: #667eea;
+            color: white;
+            padding: 8px 16px;
+            font-size: 14px;
+            margin-top: 10px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .btn-ver-codigo:hover {
+            background-color: #5568d3;
+        }
+        .codigo-colapsable {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+        }
+        .codigo-colapsable.mostrar {
+            max-height: 2000px;
+            transition: max-height 0.5s ease-in;
+        }
+        .codigo {
+            background-color: #2d2d2d;
+            color: #00ff00;
+            padding: 15px;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            overflow-x: auto;
+            margin: 10px 0;
+            white-space: pre-wrap;
+        }
+        .contenedor-boton-codigo {
+            margin-top: 20px;
+            margin-bottom: 10px;
+            padding-top: 15px;
+            border-top: 1px dashed #ddd;
+        }
+        .contenedor-boton-codigo .codigo {
+            background-color: #2d2d2d !important;
+            color: #00ff00 !important;
+            padding: 15px !important;
+            margin: 10px 0 !important;
+            border-radius: 6px !important;
+            font-family: 'Courier New', monospace !important;
+            font-size: 14px !important;
+            line-height: 1.5 !important;
+            overflow-x: auto !important;
+            white-space: pre-wrap !important;
+            word-wrap: break-word !important;
+            border: none !important;
+            box-shadow: none !important;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        // ============================================
+        // COMPONENTE PARA MOSTRAR CÓDIGO
+        // ============================================
+        
+        function MostrarCodigo({ codigo, titulo = "Ver código fuente" }) {
+            const [mostrar, setMostrar] = React.useState(false);
+            
+            return (
+                <div className="contenedor-boton-codigo">
+                    <button 
+                        className="btn-ver-codigo"
+                        onClick={() => setMostrar(!mostrar)}
+                    >
+                        {mostrar ? '📕 Ocultar código' : '📖 ' + titulo}
+                    </button>
+                    <div className={`codigo-colapsable ${mostrar ? 'mostrar' : ''}`}>
+                        <div className="codigo" style={{marginTop: '10px'}}>
+                            {codigo}
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // ============================================
+        // USEEFFECT HOOK
+        // ============================================
+        
+        /**
+         * useEffect permite ejecutar efectos secundarios en componentes funcionales:
+         * - Llamadas a APIs
+         * - Subscripciones
+         * - Temporizadores
+         * - Manipulación del DOM
+         * - Logging
+         * 
+         * Sintaxis: useEffect(función, [dependencias])
+         */
+
+        /**
+         * Ejemplo 1: useEffect sin dependencias
+         * Se ejecuta después de CADA render
+         */
+        function EjemploSinDependencias() {
+            const [contador, setContador] = React.useState(0);
+            const [renders, setRenders] = React.useState(0);
+
+            // ¡CUIDADO! Esto se ejecuta después de cada render
+            React.useEffect(() => {
+                setRenders(renders + 1);
+                console.log("El componente se renderizó");
+            });
+
+            return (
+                <div className="seccion">
+                    <h2>1️⃣ useEffect sin Dependencias</h2>
+                    <p style={{color: '#ff6b6b', fontWeight: 'bold'}}>
+                        ⚠️ Se ejecuta después de CADA render (raramente usado así)
+                    </p>
+                    
+                    <div className="panel">
+                        <div className="contador">{contador}</div>
+                        <p style={{textAlign: 'center', color: '#666'}}>
+                            Renderizaciones: {renders}
+                        </p>
+                        <button onClick={() => setContador(contador + 1)}>
+                            Incrementar
+                        </button>
+                    </div>
+                </div>
+            );
+        }
+
+        /**
+         * Ejemplo 2: useEffect con array vacío []
+         * Se ejecuta SOLO una vez (al montar el componente)
+         */
+        function EjemploArrayVacio() {
+            const [fecha, setFecha] = React.useState(null);
+
+            // Se ejecuta solo una vez cuando el componente se monta
+            React.useEffect(() => {
+                console.log("Componente montado - efecto ejecutado una vez");
+                setFecha(new Date().toLocaleString());
+            }, []); // Array vacío = solo una vez
+
+            return (
+                <div className="seccion">
+                    <h2>2️⃣ useEffect con Array Vacío []</h2>
+                    <p style={{color: '#00a86b', fontWeight: 'bold'}}>
+                        ✅ Se ejecuta SOLO una vez (componentDidMount)
+                    </p>
+                    
+                    <div className="panel">
+                        <p><strong>Fecha de montaje:</strong></p>
+                        <p style={{fontSize: '20px', color: '#667eea'}}>
+                            {fecha || "Cargando..."}
+                        </p>
+                    </div>
+                </div>
+            );
+        }
+
+        /**
+         * Ejemplo 3: Reloj con setInterval y cleanup
+         * Demuestra cómo limpiar efectos
+         */
+        function Reloj() {
+            const [hora, setHora] = React.useState(new Date());
+            const [activo, setActivo] = React.useState(true);
+
+            React.useEffect(() => {
+                console.log("⏰ Timer iniciado");
+                
+                if (activo) {
+                    // Crear el intervalo
+                    const intervalo = setInterval(() => {
+                        setHora(new Date());
+                    }, 1000);
+
+                    // Función de limpieza
+                    // Se ejecuta cuando el componente se desmonta o antes de re-ejecutar el efecto
+                    return () => {
+                        console.log("🧹 Timer limpiado");
+                        clearInterval(intervalo);
+                    };
+                }
+            }, [activo]); // Se re-ejecuta cuando 'activo' cambia
+
+            return (
+                <div className="seccion">
+                    <h2>⏰ Reloj con useEffect y Cleanup</h2>
+                    
+                    <div className="panel">
+                        <div className="reloj">
+                            {hora.toLocaleTimeString()}
+                        </div>
+                        <div style={{textAlign: 'center'}}>
+                            <button onClick={() => setActivo(!activo)}>
+                                {activo ? "⏸️ Pausar" : "▶️ Reanudar"}
+                            </button>
+                        </div>
+                    </div>
+
+                    <MostrarCodigo 
+                        titulo="Ver código del reloj con cleanup"
+                        codigo={`function Reloj() {
+    const [hora, setHora] = React.useState(new Date());
+    const [activo, setActivo] = React.useState(true);
+
+    React.useEffect(() => {
+        console.log("⏰ Timer iniciado");
+        
+        if (activo) {
+            // Crear el intervalo
+            const intervalo = setInterval(() => {
+                setHora(new Date());
+            }, 1000);
+
+            // Función de limpieza (cleanup)
+            // Se ejecuta cuando el componente se desmonta
+            // o antes de re-ejecutar el efecto
+            return () => {
+                console.log("🧹 Timer limpiado");
+                clearInterval(intervalo);
+            };
+        }
+    }, [activo]); // Se re-ejecuta cuando 'activo' cambia
+
+    return (
+        <div>
+            <div className="reloj">
+                {hora.toLocaleTimeString()}
+            </div>
+            <button onClick={() => setActivo(!activo)}>
+                {activo ? "⏸️ Pausar" : "▶️ Reanudar"}
+            </button>
+        </div>
+    );
+}`}
+                    />
+                </div>
+            );
+        }
+
+        /**
+         * Ejemplo 4: useEffect con dependencias específicas
+         * Se ejecuta cuando las dependencias cambian
+         */
+        function ContadorConLog() {
+            const [contador, setContador] = React.useState(0);
+            const [logs, setLogs] = React.useState([]);
+
+            // Se ejecuta cada vez que 'contador' cambia
+            React.useEffect(() => {
+                const nuevoLog = `Contador cambió a: ${contador} - ${new Date().toLocaleTimeString()}`;
+                setLogs([...logs, nuevoLog]);
+                
+                // Actualizar el título del documento
+                document.title = `Contador: ${contador}`;
+                
+                // Cleanup: restaurar título al desmontar
+                return () => {
+                    document.title = "React Tutorial";
+                };
+            }, [contador]); // Solo se ejecuta cuando 'contador' cambia
+
+            return (
+                <div className="seccion">
+                    <h2>📊 useEffect con Dependencias</h2>
+                    
+                    <div className="panel">
+                        <div className="contador">{contador}</div>
+                        <div style={{textAlign: 'center'}}>
+                            <button onClick={() => setContador(contador + 1)}>
+                                ➕ Incrementar
+                            </button>
+                            <button onClick={() => setContador(contador - 1)}>
+                                ➖ Decrementar
+                            </button>
+                            <button onClick={() => setContador(0)}>
+                                🔄 Reiniciar
+                            </button>
+                        </div>
+
+                        <div className="log">
+                            <strong>📝 Log de cambios:</strong>
+                            {logs.slice(-5).reverse().map((log, index) => (
+                                <div key={index} className="log-item">
+                                    → {log}
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+
+                    <MostrarCodigo 
+                        titulo="Ver código de useEffect con dependencias"
+                        codigo={`function ContadorConLog() {
+    const [contador, setContador] = React.useState(0);
+    const [logs, setLogs] = React.useState([]);
+
+    // Se ejecuta cada vez que 'contador' cambia
+    React.useEffect(() => {
+        const nuevoLog = \`Contador: \${contador} - \${new Date().toLocaleTimeString()}\`;
+        setLogs([...logs, nuevoLog]);
+        
+        // Actualizar el título del documento
+        document.title = \`Contador: \${contador}\`;
+        
+        // Cleanup: restaurar título al desmontar
+        return () => {
+            document.title = "React Tutorial";
+        };
+    }, [contador]); // Solo se ejecuta cuando 'contador' cambia
+
+    return (
+        <div>
+            <div className="contador">{contador}</div>
+            <button onClick={() => setContador(contador + 1)}>
+                ➕ Incrementar
+            </button>
+            <button onClick={() => setContador(0)}>
+                🔄 Reiniciar
+            </button>
+            
+            <div className="log">
+                {logs.slice(-5).reverse().map((log, index) => (
+                    <div key={index}>→ {log}</div>
+                ))}
+            </div>
+        </div>
+    );
+}
+
+// useEffect con dependencias:
+// useEffect(() => { ... }, [dep1, dep2])`}
+                    />
+                </div>
+            );
+        }
+
+        /**
+         * Ejemplo 5: Simulación de llamada a API
+         */
+        function CargadorDatos() {
+            const [datos, setDatos] = React.useState(null);
+            const [cargando, setCargando] = React.useState(false);
+            const [error, setError] = React.useState(null);
+            const [usuarioId, setUsuarioId] = React.useState(1);
+
+            React.useEffect(() => {
+                // Función para cargar datos
+                const cargarDatos = async () => {
+                    setCargando(true);
+                    setError(null);
+                    
+                    try {
+                        console.log(`Cargando usuario ${usuarioId}...`);
+                        
+                        // Simular delay de red
+                        await new Promise(resolve => setTimeout(resolve, 1000));
+                        
+                        // Simular llamada a API
+                        const respuesta = await fetch(
+                            `https://jsonplaceholder.typicode.com/users/${usuarioId}`
+                        );
+                        
+                        if (!respuesta.ok) {
+                            throw new Error("Error al cargar datos");
+                        }
+                        
+                        const datos = await respuesta.json();
+                        setDatos(datos);
+                    } catch (err) {
+                        setError(err.message);
+                    } finally {
+                        setCargando(false);
+                    }
+                };
+
+                cargarDatos();
+            }, [usuarioId]); // Se ejecuta cuando usuarioId cambia
+
+            return (
+                <div className="seccion">
+                    <h2>🌐 Carga de Datos (API)</h2>
+                    
+                    <div style={{marginBottom: '15px'}}>
+                        <label style={{display: 'block', marginBottom: '8px', fontWeight: 'bold'}}>
+                            Seleccionar Usuario:
+                        </label>
+                        <div>
+                            {[1, 2, 3, 4, 5].map(id => (
+                                <button 
+                                    key={id}
+                                    onClick={() => setUsuarioId(id)}
+                                    style={{
+                                        backgroundColor: usuarioId === id ? '#667eea' : '#61dafb',
+                                        color: usuarioId === id ? 'white' : '#000'
+                                    }}
+                                >
+                                    Usuario {id}
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+
+                    {cargando && (
+                        <div className="cargando">
+                            <div className="spinner"></div>
+                            <p>Cargando datos...</p>
+                        </div>
+                    )}
+
+                    {error && (
+                        <div style={{
+                            backgroundColor: '#f8d7da',
+                            color: '#721c24',
+                            padding: '15px',
+                            borderRadius: '6px'
+                        }}>
+                            ❌ Error: {error}
+                        </div>
+                    )}
+
+                    {datos && !cargando && (
+                        <div className="tarjeta-datos">
+                            <h3 style={{marginTop: 0}}>👤 {datos.name}</h3>
+                            <p><strong>Usuario:</strong> {datos.username}</p>
+                            <p><strong>Email:</strong> {datos.email}</p>
+                            <p><strong>Teléfono:</strong> {datos.phone}</p>
+                            <p><strong>Website:</strong> {datos.website}</p>
+                            <p><strong>Ciudad:</strong> {datos.address.city}</p>
+                        </div>
+                    )}
+
+                    <MostrarCodigo 
+                        titulo="Ver código de carga de datos (API)"
+                        codigo={`function CargadorDatos() {
+    const [datos, setDatos] = React.useState(null);
+    const [cargando, setCargando] = React.useState(false);
+    const [error, setError] = React.useState(null);
+    const [usuarioId, setUsuarioId] = React.useState(1);
+
+    React.useEffect(() => {
+        const cargarDatos = async () => {
+            setCargando(true);
+            setError(null);
+            
+            try {
+                // Llamada a API
+                const respuesta = await fetch(
+                    \`https://jsonplaceholder.typicode.com/users/\${usuarioId}\`
+                );
+                
+                if (!respuesta.ok) {
+                    throw new Error("Error al cargar datos");
+                }
+                
+                const datos = await respuesta.json();
+                setDatos(datos);
+            } catch (err) {
+                setError(err.message);
+            } finally {
+                setCargando(false);
+            }
+        };
+
+        cargarDatos();
+    }, [usuarioId]); // Se ejecuta cuando usuarioId cambia
+
+    return (
+        <div>
+            {cargando && <div>Cargando...</div>}
+            {error && <div>❌ Error: {error}</div>}
+            {datos && <div>👤 {datos.name}</div>}
+        </div>
+    );
+}
+
+// useEffect es ideal para:
+// - Llamadas a APIs
+// - Subscripciones
+// - Sincronización con sistemas externos`}
+                    />
+                </div>
+            );
+        }
+
+        /**
+         * Ejemplo 6: Múltiples useEffect
+         * Puedes tener varios useEffect en un componente
+         */
+        function MultipleEffects() {
+            const [contador1, setContador1] = React.useState(0);
+            const [contador2, setContador2] = React.useState(0);
+
+            // Efecto 1: Se ejecuta cuando contador1 cambia
+            React.useEffect(() => {
+                console.log("Efecto 1: contador1 cambió a", contador1);
+            }, [contador1]);
+
+            // Efecto 2: Se ejecuta cuando contador2 cambia
+            React.useEffect(() => {
+                console.log("Efecto 2: contador2 cambió a", contador2);
+            }, [contador2]);
+
+            // Efecto 3: Se ejecuta solo al montar
+            React.useEffect(() => {
+                console.log("Efecto 3: Componente montado");
+            }, []);
+
+            return (
+                <div className="seccion">
+                    <h2>🔢 Múltiples useEffect</h2>
+                    
+                    <div className="panel">
+                        <p>Contador 1: <strong style={{fontSize: '24px', color: '#667eea'}}>{contador1}</strong></p>
+                        <button onClick={() => setContador1(contador1 + 1)}>
+                            Incrementar Contador 1
+                        </button>
+                        
+                        <hr style={{margin: '20px 0', border: 'none', borderTop: '1px solid #ddd'}} />
+                        
+                        <p>Contador 2: <strong style={{fontSize: '24px', color: '#764ba2'}}>{contador2}</strong></p>
+                        <button onClick={() => setContador2(contador2 + 1)}>
+                            Incrementar Contador 2
+                        </button>
+                    </div>
+                    
+                    <p style={{color: '#666', marginTop: '10px'}}>
+                        💡 Abre la consola para ver cuándo se ejecuta cada efecto
+                    </p>
+
+                    <MostrarCodigo 
+                        titulo="Ver código de múltiples useEffect"
+                        codigo={`function MultipleEffects() {
+    const [contador1, setContador1] = React.useState(0);
+    const [contador2, setContador2] = React.useState(0);
+
+    // Primer efecto: solo para contador1
+    React.useEffect(() => {
+        console.log("Efecto 1: Contador1 cambió a", contador1);
+        
+        return () => {
+            console.log("Cleanup del Efecto 1");
+        };
+    }, [contador1]); // Solo se ejecuta cuando contador1 cambia
+
+    // Segundo efecto: solo para contador2
+    React.useEffect(() => {
+        console.log("Efecto 2: Contador2 cambió a", contador2);
+        
+        return () => {
+            console.log("Cleanup del Efecto 2");
+        };
+    }, [contador2]); // Solo se ejecuta cuando contador2 cambia
+
+    // Tercer efecto: se ejecuta cuando cualquiera cambia
+    React.useEffect(() => {
+        console.log("Efecto 3: Suma total =", contador1 + contador2);
+    }, [contador1, contador2]); // Se ejecuta cuando cualquiera cambia
+
+    return (
+        <div>
+            <p>Contador 1: {contador1}</p>
+            <button onClick={() => setContador1(contador1 + 1)}>
+                Incrementar Contador 1
+            </button>
+
+            <p>Contador 2: {contador2}</p>
+            <button onClick={() => setContador2(contador2 + 1)}>
+                Incrementar Contador 2
+            </button>
+        </div>
+    );
+}
+
+// ✅ Puedes tener múltiples useEffect en un componente
+// Cada uno con sus propias dependencias
+// Separa efectos para mejor organización`}
+                    />
+                </div>
+            );
+        }
+
+        /**
+         * Componente principal
+         */
+        function App() {
+            return (
+                <div className="container">
+                    <h1>useEffect Hook</h1>
+                    
+                    <EjemploArrayVacio />
+                    <Reloj />
+                    <ContadorConLog />
+                    <CargadorDatos />
+                    <MultipleEffects />
+
+                    <div style={{
+                        backgroundColor: '#f0f0f0',
+                        padding: '20px',
+                        borderRadius: '8px',
+                        marginTop: '20px'
+                    }}>
+                        <h2>💡 Puntos Clave sobre useEffect</h2>
+                        <ul>
+                            <li>
+                                <strong>Sin dependencias:</strong> Se ejecuta después de cada render (raro)
+                            </li>
+                            <li>
+                                <strong>[] vacío:</strong> Se ejecuta solo una vez (al montar)
+                            </li>
+                            <li>
+                                <strong>[deps]:</strong> Se ejecuta cuando las dependencias cambian
+                            </li>
+                            <li>
+                                <strong>Cleanup:</strong> Retornar una función para limpiar (timers, subscripciones)
+                            </li>
+                            <li>
+                                <strong>Asíncrono:</strong> No puedes hacer async useEffect, usa funciones async dentro
+                            </li>
+                            <li>
+                                <strong>Múltiples:</strong> Puedes tener varios useEffect en un componente
+                            </li>
+                            <li>
+                                <strong>Orden:</strong> Se ejecutan después del render, en el orden definido
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+
+    <!-- Navegación entre tutoriales -->
+    <nav style="position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: white; padding: 15px 30px; border-radius: 50px; box-shadow: 0 10px 40px rgba(0,0,0,0.2); display: flex; gap: 15px; z-index: 1000;">
+        <a href="../07-formularios/index.html" style="text-decoration: none; padding: 10px 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 25px; font-weight: 600; transition: all 0.3s; display: inline-block;">
+            ← Formularios
+        </a>
+        <a href="../index.html" style="text-decoration: none; padding: 10px 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 25px; font-weight: 600; transition: all 0.3s; display: inline-block;">
+            🏠 Índice
+        </a>
+        <a href="../09-context-api/index.html" style="text-decoration: none; padding: 10px 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 25px; font-weight: 600; transition: all 0.3s; display: inline-block;">
+            Context API →
+        </a>
+    </nav>
+</body>
+</html>

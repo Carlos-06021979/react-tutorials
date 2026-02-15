@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>01 - Componentes Básicos en React</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #61dafb;
+            border-bottom: 3px solid #61dafb;
+            padding-bottom: 10px;
+        }
+        .card {
+            background-color: #f9f9f9;
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 8px;
+            border-left: 4px solid #61dafb;
+        }
+        .btn-ver-codigo {
+            background-color: #667eea;
+            color: white;
+            padding: 8px 16px;
+            font-size: 14px;
+            margin-top: 10px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .btn-ver-codigo:hover {
+            background-color: #5568d3;
+        }
+        .codigo-colapsable {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+        }
+        .codigo-colapsable.mostrar {
+            max-height: 2000px;
+            transition: max-height 0.5s ease-in;
+        }
+        .codigo {
+            background-color: #2d2d2d;
+            color: #00ff00;
+            padding: 15px;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            overflow-x: auto;
+            margin: 10px 0;
+            white-space: pre-wrap;
+        }
+        .contenedor-boton-codigo {
+            margin-top: 20px;
+            margin-bottom: 10px;
+            padding-top: 15px;
+            border-top: 1px dashed #ddd;
+        }
+        .contenedor-boton-codigo .codigo {
+            background-color: #2d2d2d !important;
+            color: #00ff00 !important;
+            padding: 15px !important;
+            margin: 10px 0 !important;
+            border-radius: 6px !important;
+            font-family: 'Courier New', monospace !important;
+            font-size: 14px !important;
+            line-height: 1.5 !important;
+            overflow-x: auto !important;
+            white-space: pre-wrap !important;
+            word-wrap: break-word !important;
+            border: none !important;
+            box-shadow: none !important;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        // ============================================
+        // COMPONENTE PARA MOSTRAR CÓDIGO
+        // ============================================
+        
+        function MostrarCodigo({ codigo, titulo = "Ver código fuente" }) {
+            const [mostrar, setMostrar] = React.useState(false);
+            
+            return (
+                <div className="contenedor-boton-codigo">
+                    <button 
+                        className="btn-ver-codigo"
+                        onClick={() => setMostrar(!mostrar)}
+                    >
+                        {mostrar ? '📕 Ocultar código' : '📖 ' + titulo}
+                    </button>
+                    <div className={`codigo-colapsable ${mostrar ? 'mostrar' : ''}`}>
+                        <div className="codigo" style={{marginTop: '10px'}}>
+                            {codigo}
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // ============================================
+        // COMPONENTES BÁSICOS Y JSX
+        // ============================================
+        
+        // Un componente es una función que retorna JSX
+        // JSX es una sintaxis que parece HTML pero es JavaScript
+        
+        /**
+         * Componente funcional simple
+         * Los componentes deben comenzar con mayúscula
+         */
+        function Encabezado() {
+            return (
+                <div>
+                    <h1>¡Bienvenido a React!</h1>
+                    <p>Este es tu primer componente funcional</p>
+
+                    <MostrarCodigo 
+                        titulo="Ver código del Encabezado"
+                        codigo={`function Encabezado() {
+    return (
+        <div>
+            <h1>¡Bienvenido a React!</h1>
+            <p>Este es tu primer componente funcional</p>
+        </div>
+    );
+}
+
+// Un componente es simplemente una función que retorna JSX
+// JSX es una sintaxis que parece HTML pero es JavaScript
+// Los componentes DEBEN comenzar con mayúscula`}
+                    />
+                </div>
+            );
+        }
+
+        /**
+         * Componente que muestra información
+         * Puede contener múltiples elementos anidados
+         */
+        function TarjetaInfo() {
+            // Podemos definir variables dentro del componente
+            const tecnologia = "React";
+            const año = 2024;
+            
+            return (
+                <div className="card">
+                    <h2>¿Qué es un componente?</h2>
+                    <p>
+                        Un componente es una pieza reutilizable de código que 
+                        define una parte de la interfaz de usuario.
+                    </p>
+                    <p>
+                        {/* Las llaves {} nos permiten usar JavaScript dentro de JSX */}
+                        Estamos aprendiendo <strong>{tecnologia}</strong> en {año}
+                    </p>
+
+                    <MostrarCodigo 
+                        titulo="Ver código de este componente"
+                        codigo={`function TarjetaInfo() {
+    const tecnologia = "React";
+    const año = 2024;
+    
+    return (
+        <div className="card">
+            <h2>¿Qué es un componente?</h2>
+            <p>
+                Un componente es una pieza reutilizable de código que 
+                define una parte de la interfaz de usuario.
+            </p>
+            <p>
+                {/* Uso de variables en JSX */}
+                Estamos aprendiendo <strong>{tecnologia}</strong> en {año}
+            </p>
+        </div>
+    );
+}`}
+                    />
+                </div>
+            );
+        }
+
+        /**
+         * Componente que explica JSX
+         */
+        function ExplicacionJSX() {
+            // Podemos usar expresiones de JavaScript
+            const suma = 5 + 3;
+            
+            return (
+                <div className="card">
+                    <h2>Características de JSX</h2>
+                    <ul>
+                        <li>Parece HTML pero es JavaScript</li>
+                        <li>Usa "className" en lugar de "class"</li>
+                        <li>Puede incluir expresiones JavaScript: {suma}</li>
+                        <li>Todo componente debe retornar un solo elemento padre</li>
+                    </ul>
+
+                    <MostrarCodigo 
+                        titulo="Ver código de ExplicacionJSX"
+                        codigo={`function ExplicacionJSX() {
+    // Podemos usar expresiones de JavaScript
+    const suma = 5 + 3;
+    
+    return (
+        <div className="card">
+            <h2>Características de JSX</h2>
+            <ul>
+                <li>Parece HTML pero es JavaScript</li>
+                <li>Usa "className" en lugar de "class"</li>
+                <li>Puede incluir expresiones JavaScript: {suma}</li>
+                <li>Todo componente debe retornar un solo elemento padre</li>
+            </ul>
+        </div>
+    );
+}
+
+// Las llaves {} permiten insertar JavaScript dentro del JSX
+// Dentro de {} puedes poner variables, operaciones, funciones, etc.`}
+                    />
+                </div>
+            );
+        }
+
+        /**
+         * Componente principal que agrupa todos los demás
+         * Este es un patrón común: tener un componente App principal
+         */
+        function App() {
+            return (
+                <div className="container">
+                    {/* Usamos nuestros componentes como si fueran etiquetas HTML */}
+                    <Encabezado />
+                    <TarjetaInfo />
+                    <ExplicacionJSX />
+                    
+                    <div className="card">
+                        <h2>💡 Nota importante</h2>
+                        <p>
+                            Cada componente es independiente y reutilizable.
+                            Puedes usar el mismo componente múltiples veces.
+                        </p>
+                    </div>
+                </div>
+            );
+        }
+
+        // Renderizamos el componente principal en el DOM
+        // React 18 usa createRoot
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+
+    <!-- Navegación entre tutoriales -->
+    <nav style="position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: white; padding: 15px 30px; border-radius: 50px; box-shadow: 0 10px 40px rgba(0,0,0,0.2); display: flex; gap: 15px; z-index: 1000;">
+        <a href="../00-jsx-profundo/index.html" style="text-decoration: none; padding: 10px 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 25px; font-weight: 600; transition: all 0.3s; display: inline-block;">
+            ← JSX Profundo
+        </a>
+        <a href="../index.html" style="text-decoration: none; padding: 10px 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 25px; font-weight: 600; transition: all 0.3s; display: inline-block;">
+            🏠 Índice
+        </a>
+        <a href="../02-props/index.html" style="text-decoration: none; padding: 10px 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 25px; font-weight: 600; transition: all 0.3s; display: inline-block;">
+            Props →
+        </a>
+    </nav>
+</body>
+</html>

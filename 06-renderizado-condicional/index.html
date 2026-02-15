@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>06 - Renderizado Condicional</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 900px;
+            margin: 50px auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #61dafb;
+            border-bottom: 3px solid #61dafb;
+            padding-bottom: 10px;
+        }
+        .seccion {
+            background-color: #f9f9f9;
+            padding: 25px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        button {
+            background-color: #61dafb;
+            color: #000;
+            border: none;
+            padding: 12px 24px;
+            margin: 5px;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        button:hover {
+            background-color: #4fa8c5;
+        }
+        .panel {
+            background-color: white;
+            padding: 25px;
+            border-radius: 8px;
+            margin: 15px 0;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .alerta {
+            padding: 15px;
+            border-radius: 6px;
+            margin: 15px 0;
+            font-weight: bold;
+        }
+        .alerta-exito {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .alerta-error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .alerta-info {
+            background-color: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        .alerta-advertencia {
+            background-color: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+        .usuario-perfil {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+        }
+        .avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background-color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+        }
+        .cargando {
+            text-align: center;
+            padding: 40px;
+            color: #667eea;
+        }
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .tarjeta-estado {
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 18px;
+            margin: 15px 0;
+        }
+        .btn-ver-codigo {
+            background-color: #667eea;
+            color: white;
+            padding: 8px 16px;
+            font-size: 14px;
+            margin-top: 10px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .btn-ver-codigo:hover {
+            background-color: #5568d3;
+        }
+        .codigo-colapsable {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+        }
+        .codigo-colapsable.mostrar {
+            max-height: 2000px;
+            transition: max-height 0.5s ease-in;
+        }
+        .codigo {
+            background-color: #2d2d2d;
+            color: #00ff00;
+            padding: 15px;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            overflow-x: auto;
+            margin: 10px 0;
+            white-space: pre-wrap;
+        }
+        .contenedor-boton-codigo {
+            margin-top: 20px;
+            margin-bottom: 10px;
+            padding-top: 15px;
+            border-top: 1px dashed #ddd;
+        }
+        .contenedor-boton-codigo .codigo {
+            background-color: #2d2d2d !important;
+            color: #00ff00 !important;
+            padding: 15px !important;
+            margin: 10px 0 !important;
+            border-radius: 6px !important;
+            font-family: 'Courier New', monospace !important;
+            font-size: 14px !important;
+            line-height: 1.5 !important;
+            overflow-x: auto !important;
+            white-space: pre-wrap !important;
+            word-wrap: break-word !important;
+            border: none !important;
+            box-shadow: none !important;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        // ============================================
+        // COMPONENTE PARA MOSTRAR CÓDIGO
+        // ============================================
+        
+        function MostrarCodigo({ codigo, titulo = "Ver código fuente" }) {
+            const [mostrar, setMostrar] = React.useState(false);
+            
+            return (
+                <div className="contenedor-boton-codigo">
+                    <button 
+                        className="btn-ver-codigo"
+                        onClick={() => setMostrar(!mostrar)}
+                    >
+                        {mostrar ? '📕 Ocultar código' : '📖 ' + titulo}
+                    </button>
+                    <div className={`codigo-colapsable ${mostrar ? 'mostrar' : ''}`}>
+                        <div className="codigo" style={{marginTop: '10px'}}>
+                            {codigo}
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // ============================================
+        // RENDERIZADO CONDICIONAL EN REACT
+        // ============================================
+        
+        /**
+         * En React, podemos mostrar u ocultar elementos basándonos en condiciones
+         * Hay varias formas de hacer renderizado condicional:
+         * 1. if/else tradicional
+         * 2. Operador ternario (? :)
+         * 3. Operador lógico AND (&&)
+         * 4. Operador lógico OR (||)
+         * 5. Switch/Case
+         */
+
+        /**
+         * Ejemplo 1: Operador Ternario
+         * condicion ? siVerdadero : siFalso
+         */
+        function EjemploTernario() {
+            const [estaLogueado, setEstaLogueado] = React.useState(false);
+
+            return (
+                <div className="seccion">
+                    <h2>1️⃣ Operador Ternario (? :)</h2>
+                    
+                    <div className="panel">
+                        {/* Renderizado condicional con operador ternario */}
+                        {estaLogueado ? (
+                            <div className="usuario-perfil">
+                                <div className="avatar">👤</div>
+                                <div>
+                                    <h3 style={{margin: '0 0 5px 0'}}>Juan Pérez</h3>
+                                    <p style={{margin: 0, opacity: 0.9}}>
+                                        juan@ejemplo.com
+                                    </p>
+                                </div>
+                            </div>
+                        ) : (
+                            <div style={{textAlign: 'center', padding: '40px'}}>
+                                <h3>🔒 Acceso Restringido</h3>
+                                <p>Por favor, inicia sesión para continuar</p>
+                            </div>
+                        )}
+                    </div>
+
+                    <button onClick={() => setEstaLogueado(!estaLogueado)}>
+                        {estaLogueado ? "🚪 Cerrar Sesión" : "🔑 Iniciar Sesión"}
+                    </button>
+
+                    <MostrarCodigo 
+                        titulo="Ver código del operador ternario"
+                        codigo={`function EjemploTernario() {
+    const [estaLogueado, setEstaLogueado] = React.useState(false);
+
+    return (
+        <div>
+            {/* Operador ternario: condicion ? siVerdadero : siFalso */}
+            {estaLogueado ? (
+                <div className="usuario-perfil">
+                    <div className="avatar">👤</div>
+                    <div>
+                        <h3>Juan Pérez</h3>
+                        <p>juan@ejemplo.com</p>
+                    </div>
+                </div>
+            ) : (
+                <div>
+                    <h3>🔒 Acceso Restringido</h3>
+                    <p>Por favor, inicia sesión</p>
+                </div>
+            )}
+
+            <button onClick={() => setEstaLogueado(!estaLogueado)}>
+                {estaLogueado ? "🚪 Cerrar Sesión" : "🔑 Iniciar Sesión"}
+            </button>
+        </div>
+    );
+}`}
+                    />
+                </div>
+            );
+        }
+
+        /**
+         * Ejemplo 2: Operador Lógico AND (&&)
+         * Si la condición es true, renderiza el elemento
+         */
+        function EjemploAND() {
+            const [mostrarMensaje, setMostrarMensaje] = React.useState(false);
+            const [mostrarError, setMostrarError] = React.useState(false);
+            const [mostrarInfo, setMostrarInfo] = React.useState(false);
+
+            return (
+                <div className="seccion">
+                    <h2>2️⃣ Operador AND (&&)</h2>
+                    
+                    <div>
+                        <button onClick={() => setMostrarMensaje(!mostrarMensaje)}>
+                            {mostrarMensaje ? "Ocultar" : "Mostrar"} Éxito
+                        </button>
+                        <button onClick={() => setMostrarError(!mostrarError)}>
+                            {mostrarError ? "Ocultar" : "Mostrar"} Error
+                        </button>
+                        <button onClick={() => setMostrarInfo(!mostrarInfo)}>
+                            {mostrarInfo ? "Ocultar" : "Mostrar"} Info
+                        </button>
+                    </div>
+
+                    {/* Solo se renderiza si la condición es true */}
+                    {mostrarMensaje && (
+                        <div className="alerta alerta-exito">
+                            ✅ ¡Operación completada exitosamente!
+                        </div>
+                    )}
+
+                    {mostrarError && (
+                        <div className="alerta alerta-error">
+                            ❌ Ha ocurrido un error. Por favor, intenta nuevamente.
+                        </div>
+                    )}
+
+                    {mostrarInfo && (
+                        <div className="alerta alerta-info">
+                            ℹ️ Esta es una información importante que debes conocer.
+                        </div>
+                    )}
+
+                    <MostrarCodigo 
+                        titulo="Ver código del operador AND"
+                        codigo={`function EjemploAND() {
+    const [mostrarMensaje, setMostrarMensaje] = React.useState(false);
+    const [mostrarError, setMostrarError] = React.useState(false);
+
+    return (
+        <div>
+            <button onClick={() => setMostrarMensaje(!mostrarMensaje)}>
+                {mostrarMensaje ? "Ocultar" : "Mostrar"} Éxito
+            </button>
+
+            {/* Operador AND (&&): 
+                Si condición es true, renderiza el elemento
+                Si condición es false, no renderiza nada */}
+            {mostrarMensaje && (
+                <div className="alerta-exito">
+                    ✅ ¡Operación exitosa!
+                </div>
+            )}
+
+            {mostrarError && (
+                <div className="alerta-error">
+                    ❌ Ha ocurrido un error
+                </div>
+            )}
+        </div>
+    );
+}
+
+// && es ideal cuando solo quieres mostrar/ocultar
+// Ternario (? :) es mejor cuando tienes dos opciones`}
+                    />
+                </div>
+            );
+        }
+
+        /**
+         * Ejemplo 3: Estados de Carga
+         * Manejo de múltiples estados (loading, error, success)
+         */
+        function EjemploEstadosCarga() {
+            const [estado, setEstado] = React.useState("inicial"); // inicial, cargando, exito, error
+
+            const simularCarga = () => {
+                setEstado("cargando");
+                
+                // Simular una petición asíncrona
+                setTimeout(() => {
+                    // 70% de éxito, 30% de error
+                    if (Math.random() > 0.3) {
+                        setEstado("exito");
+                    } else {
+                        setEstado("error");
+                    }
+                }, 2000);
+            };
+
+            return (
+                <div className="seccion">
+                    <h2>3️⃣ Estados de Carga</h2>
+                    
+                    {estado === "inicial" && (
+                        <div className="panel" style={{textAlign: 'center'}}>
+                            <h3>📊 Cargar Datos</h3>
+                            <p>Haz clic para simular una carga de datos</p>
+                            <button onClick={simularCarga}>
+                                🚀 Cargar Datos
+                            </button>
+                        </div>
+                    )}
+
+                    {estado === "cargando" && (
+                        <div className="cargando">
+                            <div className="spinner"></div>
+                            <h3>Cargando datos...</h3>
+                            <p>Por favor espera un momento</p>
+                        </div>
+                    )}
+
+                    {estado === "exito" && (
+                        <div className="panel">
+                            <div className="alerta alerta-exito">
+                                ✅ ¡Datos cargados exitosamente!
+                            </div>
+                            <p><strong>Resultado:</strong> Se cargaron 150 registros</p>
+                            <button onClick={() => setEstado("inicial")}>
+                                🔄 Volver a Cargar
+                            </button>
+                        </div>
+                    )}
+
+                    {estado === "error" && (
+                        <div className="panel">
+                            <div className="alerta alerta-error">
+                                ❌ Error al cargar los datos
+                            </div>
+                            <p>No se pudo conectar con el servidor</p>
+                            <button onClick={simularCarga}>
+                                🔁 Reintentar
+                            </button>
+                            <button onClick={() => setEstado("inicial")}>
+                                ↩️ Volver
+                            </button>
+                        </div>
+                    )}
+
+                    <MostrarCodigo 
+                        titulo="Ver código de estados de carga"
+                        codigo={`function EjemploEstadosCarga() {
+    const [estado, setEstado] = React.useState("inicial");
+    // Estados posibles: "inicial", "cargando", "exito", "error"
+
+    const simularCarga = () => {
+        setEstado("cargando");
+        
+        setTimeout(() => {
+            if (Math.random() > 0.3) {
+                setEstado("exito");
+            } else {
+                setEstado("error");
+            }
+        }, 2000);
+    };
+
+    return (
+        <div>
+            {/* Renderizado condicional con === */}
+            {estado === "inicial" && (
+                <div>
+                    <h3>Cargar Datos</h3>
+                    <button onClick={simularCarga}>
+                        🚀 Cargar Datos
+                    </button>
+                </div>
+            )}
+
+            {estado === "cargando" && (
+                <div>Cargando datos...</div>
+            )}
+
+            {estado === "exito" && (
+                <div>✅ ¡Datos cargados exitosamente!</div>
+            )}
+
+            {estado === "error" && (
+                <div>
+                    ❌ Error al cargar
+                    <button onClick={simularCarga}>🔁 Reintentar</button>
+                </div>
+            )}
+        </div>
+    );
+}`}
+                    />
+                </div>
+            );
+        }
+
+        /**
+         * Ejemplo 4: Switch/Case con múltiples condiciones
+         */
+        function EjemploSwitch() {
+            const [nivel, setNivel] = React.useState("principiante");
+
+            // Función que retorna JSX basado en el nivel
+            const renderizarContenido = () => {
+                switch(nivel) {
+                    case "principiante":
+                        return (
+                            <div className="tarjeta-estado" style={{backgroundColor: '#d1f2eb'}}>
+                                🌱 <strong>Nivel Principiante</strong>
+                                <p>Estás comenzando tu viaje en React</p>
+                            </div>
+                        );
+                    case "intermedio":
+                        return (
+                            <div className="tarjeta-estado" style={{backgroundColor: '#fff3cd'}}>
+                                🚀 <strong>Nivel Intermedio</strong>
+                                <p>Ya dominas los conceptos básicos</p>
+                            </div>
+                        );
+                    case "avanzado":
+                        return (
+                            <div className="tarjeta-estado" style={{backgroundColor: '#cfe2ff'}}>
+                                ⭐ <strong>Nivel Avanzado</strong>
+                                <p>Eres un experto en React</p>
+                            </div>
+                        );
+                    case "experto":
+                        return (
+                            <div className="tarjeta-estado" style={{backgroundColor: '#e2d9f3'}}>
+                                🏆 <strong>Nivel Experto</strong>
+                                <p>¡Dominas React al máximo nivel!</p>
+                            </div>
+                        );
+                    default:
+                        return <p>Nivel desconocido</p>;
+                }
+            };
+
+            return (
+                <div className="seccion">
+                    <h2>4️⃣ Switch/Case - Múltiples Condiciones</h2>
+                    
+                    <div>
+                        <button onClick={() => setNivel("principiante")}>
+                            Principiante
+                        </button>
+                        <button onClick={() => setNivel("intermedio")}>
+                            Intermedio
+                        </button>
+                        <button onClick={() => setNivel("avanzado")}>
+                            Avanzado
+                        </button>
+                        <button onClick={() => setNivel("experto")}>
+                            Experto
+                        </button>
+                    </div>
+
+                    {renderizarContenido()}
+
+                    <MostrarCodigo 
+                        titulo="Ver código de switch/case"
+                        codigo={`function EjemploSwitch() {
+    const [nivel, setNivel] = React.useState("principiante");
+
+    // Función que retorna JSX basado en el nivel
+    const renderizarContenido = () => {
+        switch(nivel) {
+            case "principiante":
+                return (
+                    <div className="tarjeta">
+                        🌱 Nivel Principiante
+                        <p>Estás comenzando tu viaje</p>
+                    </div>
+                );
+            case "intermedio":
+                return (
+                    <div className="tarjeta">
+                        🚀 Nivel Intermedio
+                        <p>Ya dominas los básicos</p>
+                    </div>
+                );
+            case "avanzado":
+                return (
+                    <div className="tarjeta">
+                        ⭐ Nivel Avanzado
+                        <p>Eres un experto</p>
+                    </div>
+                );
+            default:
+                return <p>Nivel desconocido</p>;
+        }
+    };
+
+    return (
+        <div>
+            <button onClick={() => setNivel("principiante")}>
+                Principiante
+            </button>
+            <button onClick={() => setNivel("intermedio")}>
+                Intermedio
+            </button>
+            
+            {renderizarContenido()}
+        </div>
+    );
+}
+
+// Switch/Case es útil para múltiples condiciones mutuamente excluyentes`}
+                    />
+                </div>
+            );
+        }
+
+        /**
+         * Ejemplo 5: Renderizado con valores nulos/undefined
+         */
+        function EjemploValoresNulos() {
+            const [datos, setDatos] = React.useState(null);
+            const [lista, setLista] = React.useState([]);
+
+            return (
+                <div className="seccion">
+                    <h2>5️⃣ Manejo de Valores Nulos</h2>
+                    
+                    <div className="panel">
+                        {/* Operador OR (||) para valores por defecto */}
+                        <p>
+                            <strong>Datos:</strong> {datos || "No hay datos disponibles"}
+                        </p>
+
+                        {/* Operador Nullish Coalescing (??) */}
+                        <p>
+                            <strong>Lista:</strong> {lista.length > 0 ? `${lista.length} elementos` : "Lista vacía"}
+                        </p>
+
+                        {/* Renderizado condicional con array vacío */}
+                        {lista.length === 0 ? (
+                            <div className="alerta alerta-advertencia">
+                                ⚠️ No hay elementos para mostrar
+                            </div>
+                        ) : (
+                            <ul>
+                                {lista.map((item, index) => (
+                                    <li key={index}>{item}</li>
+                                ))}
+                            </ul>
+                        )}
+                    </div>
+
+                    <div>
+                        <button onClick={() => setDatos("Información cargada")}>
+                            Cargar Datos
+                        </button>
+                        <button onClick={() => setDatos(null)}>
+                            Limpiar Datos
+                        </button>
+                        <button onClick={() => setLista([...lista, `Item ${lista.length + 1}`])}>
+                            Agregar a Lista
+                        </button>
+                        <button onClick={() => setLista([])}>
+                            Vaciar Lista
+                        </button>
+                    </div>
+
+                    <MostrarCodigo 
+                        titulo="Ver código de valores nulos"
+                        codigo={`function EjemploValoresNulos() {
+    const [datos, setDatos] = React.useState(null);
+    const [lista, setLista] = React.useState([]);
+
+    return (
+        <div>
+            {/* Operador OR (||) para valores por defecto */}
+            <p><strong>Datos:</strong> {datos || "No hay datos disponibles"}</p>
+
+            {/* Verificar longitud de array */}
+            <p>
+                <strong>Lista:</strong> 
+                {lista.length > 0 
+                    ? \`\${lista.length} elementos\` 
+                    : "Lista vacía"
+                }
+            </p>
+
+            {/* Renderizado condicional con array vacío */}
+            {lista.length === 0 ? (
+                <div>⚠️ No hay elementos para mostrar</div>
+            ) : (
+                <ul>
+                    {lista.map((item, index) => (
+                        <li key={index}>{item}</li>
+                    ))}
+                </ul>
+            )}
+
+            <button onClick={() => setDatos("Información cargada")}>
+                Cargar Datos
+            </button>
+            <button onClick={() => setLista([...lista, \`Item \${lista.length + 1}\`])}>
+                Agregar a Lista
+            </button>
+        </div>
+    );
+}
+
+// Valores que NO se renderizan en JSX:
+// null, undefined, true, false, ""
+// Son útiles para renderizado condicional`}
+                    />
+                </div>
+            );
+        }
+
+        /**
+         * Componente principal
+         */
+        function App() {
+            return (
+                <div className="container">
+                    <h1>Renderizado Condicional en React</h1>
+                    
+                    <EjemploTernario />
+                    <EjemploAND />
+                    <EjemploEstadosCarga />
+                    <EjemploSwitch />
+                    <EjemploValoresNulos />
+
+                    <div style={{
+                        backgroundColor: '#f0f0f0',
+                        padding: '20px',
+                        borderRadius: '8px',
+                        marginTop: '20px'
+                    }}>
+                        <h2>💡 Puntos Clave sobre Renderizado Condicional</h2>
+                        <ul>
+                            <li>
+                                <strong>Ternario (? :):</strong> Cuando necesitas renderizar una cosa u otra
+                            </li>
+                            <li>
+                                <strong>AND (&&):</strong> Cuando solo necesitas mostrar u ocultar algo
+                            </li>
+                            <li>
+                                <strong>OR (||):</strong> Para valores por defecto
+                            </li>
+                            <li>
+                                <strong>Switch/Case:</strong> Para múltiples condiciones mutuamente excluyentes
+                            </li>
+                            <li>
+                                <strong>Variables:</strong> Puedes guardar JSX en variables y retornarlas
+                            </li>
+                            <li>
+                                <strong>null/undefined:</strong> No renderizan nada (útil para ocultar elementos)
+                            </li>
+                        </ul>
+                        
+                        <div style={{
+                            backgroundColor: '#d1ecf1',
+                            border: '1px solid #bee5eb',
+                            padding: '15px',
+                            borderRadius: '6px',
+                            marginTop: '15px'
+                        }}>
+                            <strong>💡 Consejo:</strong> Elige la técnica más legible para tu caso de uso.
+                            No hay una forma "correcta" única, cada situación es diferente.
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+
+    <!-- Navegación entre tutoriales -->
+    <nav style="position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: white; padding: 15px 30px; border-radius: 50px; box-shadow: 0 10px 40px rgba(0,0,0,0.2); display: flex; gap: 15px; z-index: 1000;">
+        <a href="../05-listas-y-keys/index.html" style="text-decoration: none; padding: 10px 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 25px; font-weight: 600; transition: all 0.3s; display: inline-block;">
+            ← Listas
+        </a>
+        <a href="../index.html" style="text-decoration: none; padding: 10px 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 25px; font-weight: 600; transition: all 0.3s; display: inline-block;">
+            🏠 Índice
+        </a>
+        <a href="../07-formularios/index.html" style="text-decoration: none; padding: 10px 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 25px; font-weight: 600; transition: all 0.3s; display: inline-block;">
+            Formularios →
+        </a>
+    </nav>
+</body>
+</html>

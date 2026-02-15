@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>10 - Custom Hooks</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 1000px;
+            margin: 50px auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #61dafb;
+            border-bottom: 3px solid #61dafb;
+            padding-bottom: 10px;
+        }
+        .seccion {
+            background-color: #f9f9f9;
+            padding: 25px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        button {
+            background-color: #61dafb;
+            color: #000;
+            border: none;
+            padding: 12px 24px;
+            margin: 5px;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        button:hover {
+            background-color: #4fa8c5;
+            transform: translateY(-2px);
+        }
+        .panel {
+            background-color: white;
+            padding: 25px;
+            border-radius: 8px;
+            margin: 15px 0;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        input {
+            padding: 12px;
+            font-size: 16px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            width: 100%;
+            box-sizing: border-box;
+            margin: 10px 0;
+        }
+        input:focus {
+            outline: none;
+            border-color: #61dafb;
+        }
+        .contador-grande {
+            font-size: 64px;
+            font-weight: bold;
+            text-align: center;
+            color: #667eea;
+            margin: 20px 0;
+        }
+        .info-box {
+            padding: 15px;
+            border-radius: 6px;
+            margin: 15px 0;
+            border-left: 4px solid #61dafb;
+        }
+        .cargando {
+            text-align: center;
+            padding: 30px;
+            color: #667eea;
+        }
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .tarjeta-dato {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+        .coordenadas {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 6px;
+            text-align: center;
+            font-family: 'Courier New', monospace;
+            font-size: 18px;
+            margin: 15px 0;
+        }
+        .ventana-info {
+            background-color: #fff3cd;
+            border: 1px solid #ffc107;
+            padding: 15px;
+            border-radius: 6px;
+            margin: 15px 0;
+        }
+        .online {
+            background-color: #d4edda;
+            color: #155724;
+            padding: 10px 20px;
+            border-radius: 20px;
+            display: inline-block;
+            font-weight: bold;
+        }
+        .offline {
+            background-color: #f8d7da;
+            color: #721c24;
+            padding: 10px 20px;
+            border-radius: 20px;
+            display: inline-block;
+            font-weight: bold;
+        }
+        .codigo {
+            background-color: #2d2d2d;
+            color: #00ff00;
+            padding: 15px;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            overflow-x: auto;
+            margin: 15px 0;
+        }
+        .btn-ver-codigo {
+            background-color: #667eea;
+            color: white;
+            padding: 8px 16px;
+            font-size: 14px;
+            margin-top: 10px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .btn-ver-codigo:hover {
+            background-color: #5568d3;
+        }
+        .codigo-colapsable {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+        }
+        .codigo-colapsable.mostrar {
+            max-height: 2000px;
+            transition: max-height 0.5s ease-in;
+        }
+        .codigo {
+            background-color: #2d2d2d;
+            color: #00ff00;
+            padding: 15px;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            overflow-x: auto;
+            margin: 10px 0;
+            white-space: pre-wrap;
+        }
+        .contenedor-boton-codigo {
+            margin-top: 20px;
+            margin-bottom: 10px;
+            padding-top: 15px;
+            border-top: 1px dashed #ddd;
+        }
+        .contenedor-boton-codigo .codigo {
+            background-color: #2d2d2d !important;
+            color: #00ff00 !important;
+            padding: 15px !important;
+            margin: 10px 0 !important;
+            border-radius: 6px !important;
+            font-family: 'Courier New', monospace !important;
+            font-size: 14px !important;
+            line-height: 1.5 !important;
+            overflow-x: auto !important;
+            white-space: pre-wrap !important;
+            word-wrap: break-word !important;
+            border: none !important;
+            box-shadow: none !important;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        // ============================================
+        // COMPONENTE PARA MOSTRAR CÓDIGO
+        // ============================================
+        
+        function MostrarCodigo({ codigo, titulo = "Ver código fuente" }) {
+            const [mostrar, setMostrar] = React.useState(false);
+            
+            return (
+                <div className="contenedor-boton-codigo">
+                    <button 
+                        className="btn-ver-codigo"
+                        onClick={() => setMostrar(!mostrar)}
+                    >
+                        {mostrar ? '📕 Ocultar código' : '📖 ' + titulo}
+                    </button>
+                    <div className={`codigo-colapsable ${mostrar ? 'mostrar' : ''}`}>
+                        <div className="codigo" style={{marginTop: '10px'}}>
+                            {codigo}
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // ============================================
+        // CUSTOM HOOKS (HOOKS PERSONALIZADOS)
+        // ============================================
+        
+        /**
+         * Los Custom Hooks permiten extraer lógica de componentes
+         * para reutilizarla en múltiples lugares.
+         * 
+         * Reglas:
+         * - Deben comenzar con "use" (useAlgo)
+         * - Pueden usar otros Hooks
+         * - Retornan valores o funciones
+         */
+
+        // ============================================
+        // CUSTOM HOOK 1: useContador
+        // Hook reutilizable para contador con múltiples operaciones
+        // ============================================
+        
+        function useContador(valorInicial = 0, paso = 1) {
+            const [contador, setContador] = React.useState(valorInicial);
+
+            const incrementar = () => setContador(c => c + paso);
+            const decrementar = () => setContador(c => c - paso);
+            const reiniciar = () => setContador(valorInicial);
+            const establecer = (valor) => setContador(valor);
+
+            return {
+                contador,
+                incrementar,
+                decrementar,
+                reiniciar,
+                establecer
+            };
+        }
+
+        function EjemploContador() {
+            // Podemos usar el mismo hook múltiples veces
+            const contador1 = useContador(0, 1);
+            const contador2 = useContador(100, 10);
+
+            return (
+                <div className="seccion">
+                    <h2>🔢 useContador - Custom Hook</h2>
+                    
+                    <div className="panel">
+                        <h3>Contador 1 (paso: 1)</h3>
+                        <div className="contador-grande">{contador1.contador}</div>
+                        <button onClick={contador1.incrementar}>➕ Incrementar</button>
+                        <button onClick={contador1.decrementar}>➖ Decrementar</button>
+                        <button onClick={contador1.reiniciar}>🔄 Reiniciar</button>
+                    </div>
+
+                    <div className="panel">
+                        <h3>Contador 2 (paso: 10)</h3>
+                        <div className="contador-grande">{contador2.contador}</div>
+                        <button onClick={contador2.incrementar}>➕ +10</button>
+                        <button onClick={contador2.decrementar}>➖ -10</button>
+                        <button onClick={contador2.reiniciar}>🔄 Reiniciar</button>
+                    </div>
+
+                    <MostrarCodigo 
+                        titulo="Ver código del custom hook useContador"
+                        codigo={`// Definición del Custom Hook
+function useContador(valorInicial = 0, paso = 1) {
+    const [contador, setContador] = React.useState(valorInicial);
+
+    const incrementar = () => setContador(c => c + paso);
+    const decrementar = () => setContador(c => c - paso);
+    const reiniciar = () => setContador(valorInicial);
+    const establecer = (valor) => setContador(valor);
+
+    return {
+        contador,
+        incrementar,
+        decrementar,
+        reiniciar,
+        establecer
+    };
+}
+
+// Uso del hook:
+function EjemploContador() {
+    // Podemos usar el mismo hook múltiples veces
+    const contador1 = useContador(0, 1);   // Inicia en 0, suma de 1
+    const contador2 = useContador(100, 10); // Inicia en 100, suma de 10
+
+    return (
+        <div>
+            <div>Contador 1: {contador1.contador}</div>
+            <button onClick={contador1.incrementar}>+1</button>
+            
+            <div>Contador 2: {contador2.contador}</div>
+            <button onClick={contador2.incrementar}>+10</button>
+        </div>
+    );
+}`}
+                    />
+                </div>
+            );
+        }
+
+        // ============================================
+        // CUSTOM HOOK 2: useLocalStorage
+        // Sincroniza state con localStorage
+        // ============================================
+        
+        function useLocalStorage(clave, valorInicial) {
+            // Obtener valor inicial del localStorage si existe
+            const [valorGuardado, setValorGuardado] = React.useState(() => {
+                try {
+                    const item = window.localStorage.getItem(clave);
+                    return item ? JSON.parse(item) : valorInicial;
+                } catch (error) {
+                    console.error(error);
+                    return valorInicial;
+                }
+            });
+
+            // Función para actualizar el estado y localStorage
+            const setValor = (valor) => {
+                try {
+                    // Permitir valor como función (como setState)
+                    const valorAGuardar = valor instanceof Function ? valor(valorGuardado) : valor;
+                    setValorGuardado(valorAGuardar);
+                    window.localStorage.setItem(clave, JSON.stringify(valorAGuardar));
+                } catch (error) {
+                    console.error(error);
+                }
+            };
+
+            return [valorGuardado, setValor];
+        }
+
+        function EjemploLocalStorage() {
+            const [nombre, setNombre] = useLocalStorage('nombre', '');
+            const [edad, setEdad] = useLocalStorage('edad', 0);
+
+            return (
+                <div className="seccion">
+                    <h2>💾 useLocalStorage - Persistencia de Datos</h2>
+                    
+                    <div className="panel">
+                        <p>
+                            Los valores se guardan automáticamente en localStorage.
+                            ¡Recarga la página y los datos permanecerán!
+                        </p>
+
+                        <input
+                            type="text"
+                            placeholder="Tu nombre"
+                            value={nombre}
+                            onChange={(e) => setNombre(e.target.value)}
+                        />
+
+                        <input
+                            type="number"
+                            placeholder="Tu edad"
+                            value={edad}
+                            onChange={(e) => setEdad(Number(e.target.value))}
+                        />
+
+                        {nombre && (
+                            <div className="info-box" style={{backgroundColor: '#d4edda'}}>
+                                <strong>Hola, {nombre}!</strong>
+                                {edad > 0 && <span> Tienes {edad} años.</span>}
+                            </div>
+                        )}
+
+                        <button onClick={() => {
+                            setNombre('');
+                            setEdad(0);
+                        }}>
+                            🗑️ Limpiar Datos
+                        </button>
+                    </div>
+
+                    <div className="codigo">
+                        {`// Uso del hook:
+const [nombre, setNombre] = useLocalStorage('nombre', '');
+// Se guarda automáticamente en localStorage`}
+                    </div>
+
+                    <MostrarCodigo 
+                        titulo="Ver código de useLocalStorage"
+                        codigo={`// Custom Hook: useLocalStorage
+function useLocalStorage(clave, valorInicial) {
+    // Obtener valor inicial de localStorage o usar valorInicial
+    const [valorGuardado, setValorGuardado] = React.useState(() => {
+        try {
+            const item = window.localStorage.getItem(clave);
+            return item ? JSON.parse(item) : valorInicial;
+        } catch (error) {
+            console.error(error);
+            return valorInicial;
+        }
+    });
+
+    // Función para actualizar el valor
+    const setValor = (valor) => {
+        try {
+            setValorGuardado(valor);
+            window.localStorage.setItem(clave, JSON.stringify(valor));
+        } catch (error) {
+            console.error(error);
+        }
+    };
+
+    return [valorGuardado, setValor];
+}
+
+// Uso del hook
+function EjemploLocalStorage() {
+    const [nombre, setNombre] = useLocalStorage('nombre', '');
+    const [email, setEmail] = useLocalStorage('email', '');
+
+    return (
+        <div>
+            <input 
+                value={nombre}
+                onChange={(e) => setNombre(e.target.value)}
+                placeholder="Nombre"
+            />
+            {/* Los valores persisten al recargar la página */}
+        </div>
+    );
+}
+
+// ✅ Los datos se guardan automáticamente en localStorage
+// 🔄 Se cargan automáticamente al montar el componente`}
+                    />
+                </div>
+            );
+        }
+
+        // ============================================
+        // CUSTOM HOOK 3: useFetch
+        // Hook para hacer peticiones HTTP
+        // ============================================
+        
+        function useFetch(url) {
+            const [datos, setDatos] = React.useState(null);
+            const [cargando, setCargando] = React.useState(true);
+            const [error, setError] = React.useState(null);
+
+            React.useEffect(() => {
+                const cargarDatos = async () => {
+                    setCargando(true);
+                    setError(null);
+                    
+                    try {
+                        const respuesta = await fetch(url);
+                        if (!respuesta.ok) {
+                            throw new Error(`Error HTTP: ${respuesta.status}`);
+                        }
+                        const datos = await respuesta.json();
+                        setDatos(datos);
+                    } catch (err) {
+                        setError(err.message);
+                    } finally {
+                        setCargando(false);
+                    }
+                };
+
+                cargarDatos();
+            }, [url]);
+
+            return { datos, cargando, error };
+        }
+
+        function EjemploFetch() {
+            const [usuarioId, setUsuarioId] = React.useState(1);
+            const { datos, cargando, error } = useFetch(
+                `https://jsonplaceholder.typicode.com/users/${usuarioId}`
+            );
+
+            return (
+                <div className="seccion">
+                    <h2>🌐 useFetch - Peticiones HTTP</h2>
+                    
+                    <div style={{marginBottom: '15px'}}>
+                        {[1, 2, 3, 4, 5].map(id => (
+                            <button 
+                                key={id}
+                                onClick={() => setUsuarioId(id)}
+                                style={{
+                                    backgroundColor: usuarioId === id ? '#667eea' : '#61dafb',
+                                    color: usuarioId === id ? 'white' : '#000'
+                                }}
+                            >
+                                Usuario {id}
+                            </button>
+                        ))}
+                    </div>
+
+                    {cargando && (
+                        <div className="cargando">
+                            <div className="spinner"></div>
+                            <p>Cargando datos...</p>
+                        </div>
+                    )}
+
+                    {error && (
+                        <div className="info-box" style={{backgroundColor: '#f8d7da', borderColor: '#f5c6cb'}}>
+                            <strong>❌ Error:</strong> {error}
+                        </div>
+                    )}
+
+                    {datos && !cargando && (
+                        <div className="tarjeta-dato">
+                            <h3 style={{marginTop: 0}}>👤 {datos.name}</h3>
+                            <p><strong>Usuario:</strong> {datos.username}</p>
+                            <p><strong>Email:</strong> {datos.email}</p>
+                            <p><strong>Teléfono:</strong> {datos.phone}</p>
+                            <p><strong>Website:</strong> {datos.website}</p>
+                        </div>
+                    )}
+
+                    <div className="codigo">
+                        {`// Uso del hook:
+const { datos, cargando, error } = useFetch(url);
+// Maneja automáticamente el ciclo de vida de la petición`}
+                    </div>
+
+                    <MostrarCodigo 
+                        titulo="Ver código de useFetch"
+                        codigo={`// Custom Hook: useFetch
+function useFetch(url) {
+    const [datos, setDatos] = React.useState(null);
+    const [cargando, setCargando] = React.useState(true);
+    const [error, setError] = React.useState(null);
+
+    React.useEffect(() => {
+        const cargarDatos = async () => {
+            setCargando(true);
+            setError(null);
+            
+            try {
+                const respuesta = await fetch(url);
+                if (!respuesta.ok) {
+                    throw new Error(\`HTTP error! status: \${respuesta.status}\`);
+                }
+                const json = await respuesta.json();
+                setDatos(json);
+            } catch (err) {
+                setError(err.message);
+            } finally {
+                setCargando(false);
+            }
+        };
+
+        cargarDatos();
+    }, [url]); // Se vuelve a ejecutar si cambia la URL
+
+    return { datos, cargando, error };
+}
+
+// Uso del hook
+function EjemploFetch() {
+    const { datos, cargando, error } = useFetch(
+        'https://jsonplaceholder.typicode.com/users/1'
+    );
+
+    if (cargando) return <div>Cargando...</div>;
+    if (error) return <div>❌ Error: {error}</div>;
+    
+    return <div>👤 {datos.name}</div>;
+}
+
+// ✅ Encapsula toda la lógica de peticiones HTTP
+// ✅ Maneja estados de carga y error automáticamente
+// ✅ Reutilizable en cualquier componente`}
+                    />
+                </div>
+            );
+        }
+
+        // ============================================
+        // CUSTOM HOOK 4: useToggle
+        // Hook simple para valores booleanos
+        // ============================================
+        
+        function useToggle(valorInicial = false) {
+            const [valor, setValor] = React.useState(valorInicial);
+
+            const toggle = () => setValor(v => !v);
+            const setVerdadero = () => setValor(true);
+            const setFalso = () => setValor(false);
+
+            return [valor, toggle, setVerdadero, setFalso];
+        }
+
+        function EjemploToggle() {
+            const [mostrar1, toggle1] = useToggle(false);
+            const [mostrar2, toggle2] = useToggle(true);
+            const [activo, toggleActivo, setActivo, setInactivo] = useToggle(false);
+
+            return (
+                <div className="seccion">
+                    <h2>🔄 useToggle - Estados Booleanos</h2>
+                    
+                    <div className="panel">
+                        <button onClick={toggle1}>
+                            {mostrar1 ? "👁️ Ocultar" : "👁️‍🗨️ Mostrar"} Panel 1
+                        </button>
+                        {mostrar1 && (
+                            <div className="info-box" style={{backgroundColor: '#cfe2ff'}}>
+                                <p>¡Este contenido se puede mostrar/ocultar fácilmente!</p>
+                            </div>
+                        )}
+                    </div>
+
+                    <div className="panel">
+                        <button onClick={toggle2}>
+                            {mostrar2 ? "👁️ Ocultar" : "👁️‍🗨️ Mostrar"} Panel 2
+                        </button>
+                        {mostrar2 && (
+                            <div className="info-box" style={{backgroundColor: '#d4edda'}}>
+                                <p>Otro panel independiente con su propio estado</p>
+                            </div>
+                        )}
+                    </div>
+
+                    <div className="panel">
+                        <h3>Estado: {activo ? "🟢 Activo" : "🔴 Inactivo"}</h3>
+                        <button onClick={toggleActivo}>🔄 Toggle</button>
+                        <button onClick={setActivo}>✅ Activar</button>
+                        <button onClick={setInactivo}>❌ Desactivar</button>
+                    </div>
+
+                    <div className="codigo">
+                        {`// Uso del hook:
+const [mostrar, toggle] = useToggle(false);
+const [activo, toggle, setTrue, setFalse] = useToggle();`}
+                    </div>
+
+                    <MostrarCodigo 
+                        titulo="Ver código de useToggle"
+                        codigo={`// Custom Hook: useToggle
+function useToggle(valorInicial = false) {
+    const [valor, setValor] = React.useState(valorInicial);
+
+    // Función para alternar el valor
+    const toggle = () => setValor(v => !v);
+    
+    // Funciones para establecer true/false directamente
+    const setVerdadero = () => setValor(true);
+    const setFalso = () => setValor(false);
+
+    return [valor, toggle, setVerdadero, setFalso];
+}
+
+// Uso del hook
+function EjemploToggle() {
+    const [mostrar, toggle] = useToggle(false);
+    const [activo, toggleActivo, setActivo, setInactivo] = useToggle(false);
+
+    return (
+        <div>
+            {/* Toggle simple */}
+            <button onClick={toggle}>
+                {mostrar ? "Ocultar" : "Mostrar"}
+            </button>
+            {mostrar && <div>Contenido visible</div>}
+
+            {/* Toggle con controles adicionales */}
+            <div>Estado: {activo ? "🟢 Activo" : "🔴 Inactivo"}</div>
+            <button onClick={toggleActivo}>🔄 Toggle</button>
+            <button onClick={setActivo}>✅ Activar</button>
+            <button onClick={setInactivo}>❌ Desactivar</button>
+        </div>
+    );
+}
+
+// ✅ Simplifica el manejo de estados booleanos
+// ✅ Más legible que setEstado(!estado)
+// ✅ Incluye funciones helpers útiles`}
+                    />
+                </div>
+            );
+        }
+
+        // ============================================
+        // CUSTOM HOOK 5: useTamañoVentana
+        // Hook para obtener el tamaño de la ventana
+        // ============================================
+        
+        function useTamañoVentana() {
+            const [tamaño, setTamaño] = React.useState({
+                ancho: window.innerWidth,
+                alto: window.innerHeight
+            });
+
+            React.useEffect(() => {
+                const manejarResize = () => {
+                    setTamaño({
+                        ancho: window.innerWidth,
+                        alto: window.innerHeight
+                    });
+                };
+
+                window.addEventListener('resize', manejarResize);
+                
+                // Cleanup
+                return () => window.removeEventListener('resize', manejarResize);
+            }, []);
+
+            return tamaño;
+        }
+
+        function EjemploTamañoVentana() {
+            const { ancho, alto } = useTamañoVentana();
+            
+            const getTipoDispositivo = () => {
+                if (ancho < 768) return "📱 Móvil";
+                if (ancho < 1024) return "📱 Tablet";
+                return "💻 Escritorio";
+            };
+
+            return (
+                <div className="seccion">
+                    <h2>📏 useTamañoVentana - Responsive</h2>
+                    
+                    <div className="panel">
+                        <div className="ventana-info">
+                            <h3>{getTipoDispositivo()}</h3>
+                            <p><strong>Ancho:</strong> {ancho}px</p>
+                            <p><strong>Alto:</strong> {alto}px</p>
+                            <p style={{fontSize: '14px', color: '#666', marginTop: '10px'}}>
+                                💡 Redimensiona la ventana para ver los cambios en tiempo real
+                            </p>
+                        </div>
+                    </div>
+
+                    <div className="codigo">
+                        {`// Uso del hook:
+const { ancho, alto } = useTamañoVentana();
+// Se actualiza automáticamente al redimensionar`}
+                    </div>
+
+                    <MostrarCodigo 
+                        titulo="Ver código de useTamañoVentana"
+                        codigo={`// Custom Hook: useTamañoVentana
+function useTamañoVentana() {
+    const [tamaño, setTamaño] = React.useState({
+        ancho: window.innerWidth,
+        alto: window.innerHeight
+    });
+
+    React.useEffect(() => {
+        // Manejador del evento resize
+        const manejarResize = () => {
+            setTamaño({
+                ancho: window.innerWidth,
+                alto: window.innerHeight
+            });
+        };
+
+        // Suscribirse al evento
+        window.addEventListener('resize', manejarResize);
+        
+        // Cleanup: desuscribirse al desmontar
+        return () => window.removeEventListener('resize', manejarResize);
+    }, []); // Solo se ejecuta una vez
+
+    return tamaño;
+}
+
+// Uso del hook
+function EjemploTamañoVentana() {
+    const { ancho, alto } = useTamañoVentana();
+
+    return (
+        <div>
+            <p>📐 Ancho: {ancho}px</p>
+            <p>📏 Alto: {alto}px</p>
+            
+            {/* Renderizado condicional basado en el tamaño */}
+            {ancho < 768 ? (
+                <p>📱 Vista móvil</p>
+            ) : (
+                <p>💻 Vista de escritorio</p>
+            )}
+        </div>
+    );
+}
+
+// ✅ Útil para diseño responsive
+// ✅ Se actualiza automáticamente al redimensionar
+// ✅ Incluye cleanup para evitar memory leaks`}
+                    />
+                </div>
+            );
+        }
+
+        // ============================================
+        // CUSTOM HOOK 6: useEstadoOnline
+        // Detecta si el usuario está online u offline
+        // ============================================
+        
+        function useEstadoOnline() {
+            const [estaOnline, setEstaOnline] = React.useState(navigator.onLine);
+
+            React.useEffect(() => {
+                const manejarOnline = () => setEstaOnline(true);
+                const manejarOffline = () => setEstaOnline(false);
+
+                window.addEventListener('online', manejarOnline);
+                window.addEventListener('offline', manejarOffline);
+
+                return () => {
+                    window.removeEventListener('online', manejarOnline);
+                    window.removeEventListener('offline', manejarOffline);
+                };
+            }, []);
+
+            return estaOnline;
+        }
+
+        function EjemploEstadoOnline() {
+            const estaOnline = useEstadoOnline();
+
+            return (
+                <div className="seccion">
+                    <h2>🌐 useEstadoOnline - Conexión a Internet</h2>
+                    
+                    <div className="panel" style={{textAlign: 'center'}}>
+                        <div className={estaOnline ? 'online' : 'offline'}>
+                            {estaOnline ? '✅ CONECTADO' : '❌ SIN CONEXIÓN'}
+                        </div>
+                        <p style={{marginTop: '20px', color: '#666'}}>
+                            {estaOnline 
+                                ? 'Tu dispositivo está conectado a internet' 
+                                : 'Tu dispositivo está desconectado'
+                            }
+                        </p>
+                        <p style={{fontSize: '14px', color: '#999'}}>
+                            💡 Prueba activar/desactivar el modo avión
+                        </p>
+                    </div>
+
+                    <div className="codigo">
+                        {`// Uso del hook:
+const estaOnline = useEstadoOnline();
+// Detecta automáticamente cambios en la conexión`}
+                    </div>
+
+                    <MostrarCodigo 
+                        titulo="Ver código de useEstadoOnline"
+                        codigo={`// Custom Hook: useEstadoOnline
+function useEstadoOnline() {
+    const [estaOnline, setEstaOnline] = React.useState(navigator.onLine);
+
+    React.useEffect(() => {
+        // Manejadores de eventos
+        const manejarOnline = () => setEstaOnline(true);
+        const manejarOffline = () => setEstaOnline(false);
+
+        // Suscribirse a eventos de conexión
+        window.addEventListener('online', manejarOnline);
+        window.addEventListener('offline', manejarOffline);
+
+        // Cleanup: desuscribirse al desmontar
+        return () => {
+            window.removeEventListener('online', manejarOnline);
+            window.removeEventListener('offline', manejarOffline);
+        };
+    }, []); // Solo se ejecuta una vez
+
+    return estaOnline;
+}
+
+// Uso del hook
+function EjemploEstadoOnline() {
+    const estaOnline = useEstadoOnline();
+
+    return (
+        <div>
+            {estaOnline ? (
+                <div className="alerta-exito">
+                    🟢 Conectado a Internet
+                </div>
+            ) : (
+                <div className="alerta-error">
+                    🔴 Sin conexión a Internet
+                </div>
+            )}
+            
+            {/* Deshabilitar funcionalidades si está offline */}
+            <button disabled={!estaOnline}>
+                Guardar en la Nube
+            </button>
+        </div>
+    );
+}
+
+// ✅ Detecta cambios de conexión en tiempo real
+// ✅ Útil para mostrar alertas o deshabilitar funciones
+// ⚠️ Requiere que el navegador soporte navigator.onLine`}
+                    />
+                </div>
+            );
+        }
+
+        // ============================================
+        // COMPONENTE PRINCIPAL
+        // ============================================
+        
+        function App() {
+            return (
+                <div className="container">
+                    <h1>Custom Hooks en React</h1>
+                    
+                    <div className="info-box" style={{backgroundColor: '#d1ecf1', borderColor: '#bee5eb'}}>
+                        <h3 style={{marginTop: 0}}>¿Qué son los Custom Hooks?</h3>
+                        <p>
+                            Los Custom Hooks son funciones que permiten reutilizar lógica con estado
+                            entre múltiples componentes. Son una de las características más poderosas de React.
+                        </p>
+                    </div>
+
+                    <EjemploContador />
+                    <EjemploLocalStorage />
+                    <EjemploFetch />
+                    <EjemploToggle />
+                    <EjemploTamañoVentana />
+                    <EjemploEstadoOnline />
+
+                    <div className="seccion">
+                        <h2>💡 Puntos Clave sobre Custom Hooks</h2>
+                        <ul>
+                            <li>
+                                <strong>Nombrado:</strong> Deben comenzar con "use" (useContador, useFetch, etc.)
+                            </li>
+                            <li>
+                                <strong>Reutilización:</strong> Extraen lógica para usarla en múltiples componentes
+                            </li>
+                            <li>
+                                <strong>Composición:</strong> Pueden usar otros Hooks (useState, useEffect, etc.)
+                            </li>
+                            <li>
+                                <strong>Estado independiente:</strong> Cada uso del hook tiene su propio estado
+                            </li>
+                            <li>
+                                <strong>Reglas de Hooks:</strong> Siguen las mismas reglas que los Hooks nativos
+                            </li>
+                            <li>
+                                <strong>Retorno flexible:</strong> Pueden retornar valores, arrays, objetos o funciones
+                            </li>
+                        </ul>
+
+                        <div style={{
+                            backgroundColor: '#d4edda',
+                            border: '1px solid #c3e6cb',
+                            padding: '15px',
+                            borderRadius: '6px',
+                            marginTop: '15px'
+                        }}>
+                            <strong>✅ Ventajas de Custom Hooks:</strong>
+                            <ul style={{marginBottom: 0}}>
+                                <li>Código más limpio y organizado</li>
+                                <li>Lógica reutilizable entre componentes</li>
+                                <li>Más fácil de testear</li>
+                                <li>Separación de preocupaciones</li>
+                                <li>Composición sobre herencia</li>
+                            </ul>
+                        </div>
+
+                        <div style={{
+                            backgroundColor: '#fff3cd',
+                            border: '1px solid #ffeaa7',
+                            padding: '15px',
+                            borderRadius: '6px',
+                            marginTop: '15px'
+                        }}>
+                            <strong>📚 Ejemplos comunes de Custom Hooks:</strong>
+                            <ul style={{marginBottom: 0}}>
+                                <li>useForm - Manejo de formularios</li>
+                                <li>useDebounce - Retraso de ejecución</li>
+                                <li>useIntersectionObserver - Detección de visibilidad</li>
+                                <li>useClickOutside - Detectar clicks fuera de un elemento</li>
+                                <li>usePrevious - Guardar valor anterior</li>
+                                <li>useTimeout - Temporizadores</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+
+    <!-- Navegación entre tutoriales -->
+    <nav style="position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: white; padding: 15px 30px; border-radius: 50px; box-shadow: 0 10px 40px rgba(0,0,0,0.2); display: flex; gap: 15px; z-index: 1000;">
+        <a href="../09-context-api/index.html" style="text-decoration: none; padding: 10px 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 25px; font-weight: 600; transition: all 0.3s; display: inline-block;">
+            ← Context API
+        </a>
+        <a href="../index.html" style="text-decoration: none; padding: 10px 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 25px; font-weight: 600; transition: all 0.3s; display: inline-block;">
+            🏠 Índice
+        </a>
+        <a href="../11-routing-spa/index.html" style="text-decoration: none; padding: 10px 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 25px; font-weight: 600; transition: all 0.3s; display: inline-block;">
+            Routing en SPAs →
+        </a>
+    </nav>
+</body>
+</html>
